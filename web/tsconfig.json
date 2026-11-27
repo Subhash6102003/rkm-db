@@ -17,5 +17,12 @@
       "@rkm/*": ["../src/*"]
     }
   },
-  "include": ["src", "../src/types", "../src/storage", "../src/memory", "../src/recall"]
+  "include": [
+    "src",
+    "../src/types/index.ts",
+    "../src/storage/engine.ts",
+    "../src/memory/store.ts",
+    "../src/recall/planner.ts"
+  ],
+  "exclude": ["../src/**/*.test.ts"]
 }
