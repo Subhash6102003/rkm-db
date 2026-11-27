@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { SpeedInsights } from '@vercel/speed-insights/react';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { HomePage } from './pages/HomePage';
@@ -44,6 +45,7 @@ export function App() {
         </Routes>
       </main>
       {!isDashboard && <Footer />}
+      <SpeedInsights />
     </div>
   );
 }
