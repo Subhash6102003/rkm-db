@@ -21,8 +21,13 @@ import type { BitemporalFact, EpisodicEvent, WorkingMemoryItem } from '@rkm/type
 import { clearSession, getSavedSession, syncSupabaseSession, type AuthUser } from '../lib/auth';
 import {
   DEFAULT_STUDIO_SETTINGS,
+  DEMO_PROJECT,
   LocalPersistentStorageEngine,
+  createCustomProjectSettings,
+  loadUserProjects,
+  saveUserProjects,
   seedStudioDemo,
+  type StudioProject,
   type StudioSettings,
 } from '../lib/persistentEngine';
 import { OverviewTab, type ConsoleTabId } from '../components/dashboard/OverviewTab';
@@ -79,6 +84,9 @@ export function DashboardPage() {
   const [checking, setChecking] = useState(true);
   const [activeTab, setActiveTab] = useState<ConsoleTabId>('overview');
 
+  const [projects, setProjects] = useState<StudioProject[]>([DEMO_PROJECT]);
+  const [activeProject, setActiveProject] = useState<StudioProject>(DEMO_PROJECT);
+
   const engineRef = useRef<LocalPersistentStorageEngine | null>(null);
   const storeRef = useRef<RKMStore | null>(null);
 
@@ -114,6 +122,45 @@ export function DashboardPage() {
     setAllFacts(parsedFacts);
   }, []);
 
+  const mountProject = useCallback(
+    async (userId: string, proj: StudioProject) => {
+      const settingsKey =
+        proj.id === 'org_alpha'
+          ? `rkmdb_settings_${userId}`
+          : `rkmdb_settings_v2_${userId}_${proj.id}`;
+
+      let activeCfg = proj.isDemo
+        ? DEFAULT_STUDIO_SETTINGS
+        : createCustomProjectSettings(proj.id);
+
+      try {
+        const savedCfg = localStorage.getItem(settingsKey);
+        if (savedCfg) {
+          activeCfg = {
+            ...(proj.isDemo ? DEFAULT_STUDIO_SETTINGS : createCustomProjectSettings(proj.id)),
+            ...(JSON.parse(savedCfg) as StudioSettings),
+          };
+        }
+      } catch {
+        // use clean default
+      }
+
+      settingsRef.current = activeCfg;
+      setSettings(activeCfg);
+
+      const eng = new LocalPersistentStorageEngine(userId, proj.id);
+      if (proj.isDemo && eng.isEmpty()) {
+        await seedStudioDemo(eng, activeCfg.tenantId, activeCfg.sessionId);
+      }
+
+      engineRef.current = eng;
+      storeRef.current = new RKMStore(eng);
+      setActiveProject(proj);
+      await refreshData(activeCfg);
+    },
+    [refreshData]
+  );
+
   useEffect(() => {
     void syncSupabaseSession().then(async (synced) => {
       setSession(synced);
@@ -123,35 +170,51 @@ export function DashboardPage() {
         return;
       }
 
-      let activeCfg = DEFAULT_STUDIO_SETTINGS;
-      try {
-        const savedCfg = localStorage.getItem(`rkmdb_settings_${synced.user.id}`);
-        if (savedCfg) {
-          activeCfg = { ...DEFAULT_STUDIO_SETTINGS, ...(JSON.parse(savedCfg) as StudioSettings) };
-          settingsRef.current = activeCfg;
-          setSettings(activeCfg);
-        }
-      } catch {
-        // use defaults
-      }
-
-      const eng = new LocalPersistentStorageEngine(synced.user.id);
-      if (eng.isEmpty()) {
-        await seedStudioDemo(eng, activeCfg.tenantId, activeCfg.sessionId);
-      }
-      engineRef.current = eng;
-      storeRef.current = new RKMStore(eng);
-      await refreshData(activeCfg);
+      const userProjects = loadUserProjects(synced.user.id);
+      setProjects(userProjects);
+      await mountProject(synced.user.id, userProjects[0]);
     });
-  }, [navigate, refreshData]);
+  }, [mountProject, navigate]);
 
   const handleSaveSettings = (next: StudioSettings) => {
     settingsRef.current = next;
     setSettings(next);
     if (session) {
-      localStorage.setItem(`rkmdb_settings_${session.user.id}`, JSON.stringify(next));
+      const settingsKey =
+        activeProject.id === 'org_alpha'
+          ? `rkmdb_settings_${session.user.id}`
+          : `rkmdb_settings_v2_${session.user.id}_${activeProject.id}`;
+      localStorage.setItem(settingsKey, JSON.stringify(next));
     }
     void refreshData(next);
+  };
+
+  const handleCreateProject = async (projectName: string) => {
+    if (!session) return;
+    const slug = projectName
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '_')
+      .replace(/^_+|_+$/g, '') || `proj_${Date.now()}`;
+
+    const newProj: StudioProject = {
+      id: slug,
+      name: projectName,
+      isDemo: false,
+      createdAt: new Date().toISOString(),
+    };
+    const nextList = [...projects.filter((p) => p.id !== slug), newProj];
+    setProjects(nextList);
+    saveUserProjects(session.user.id, nextList);
+    await mountProject(session.user.id, newProj);
+    setActiveTab('sql');
+  };
+
+  const handleSwitchProject = async (projId: string) => {
+    if (!session) return;
+    const target = projects.find((p) => p.id === projId);
+    if (target) {
+      await mountProject(session.user.id, target);
+    }
   };
 
   if (checking || !session || !engineRef.current || !storeRef.current) {
@@ -167,8 +230,8 @@ export function DashboardPage() {
   return (
     <div className="min-h-screen flex flex-col bg-[#09090b] text-[#fafafa]">
       {/* Dedicated Supabase-Style Studio Header (Marketing Links Hidden) */}
-      <header className="sticky top-0 z-50 h-13 border-b border-white/[0.08] bg-[#0d0e13]/95 backdrop-blur-md px-4 flex items-center justify-between">
-        <div className="flex items-center gap-3 min-w-0">
+      <header className="sticky top-0 z-50 h-13 border-b border-white/[0.08] bg-[#0d0e13]/95 backdrop-blur-md px-4 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5 min-w-0">
           <Link to="/" className="flex items-center gap-2 text-sm font-semibold text-white shrink-0">
             <span className="flex h-6 w-6 items-center justify-center rounded border border-[#e5a952]/40 bg-[#e5a952]/10 text-[#e5a952]">
               <Database className="h-3.5 w-3.5" />
@@ -176,9 +239,26 @@ export function DashboardPage() {
             <span>RKMdb</span>
           </Link>
           <span className="text-zinc-700">/</span>
-          <span className="font-mono text-xs text-zinc-300 truncate">{settings.tenantId}</span>
-          <span className="hidden sm:inline-block rounded border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] text-emerald-400 tabular-nums">
-            {settings.enabledModules.length}/6 Engines Active
+          <select
+            aria-label="Switch Project"
+            value={activeProject.id}
+            onChange={(e) => void handleSwitchProject(e.target.value)}
+            className="rounded border border-white/[0.1] bg-[#111114] px-2 py-1 font-mono text-xs text-zinc-200 focus:border-[#e5a952] focus:outline-none max-w-[180px]"
+          >
+            {projects.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+          <span
+            className={`hidden sm:inline-block rounded border px-2 py-0.5 font-mono text-[10px] ${
+              activeProject.isDemo
+                ? 'border-[#e5a952]/30 bg-[#e5a952]/10 text-[#e5a952]'
+                : 'border-blue-500/30 bg-blue-500/10 text-blue-300'
+            }`}
+          >
+            {activeProject.isDemo ? 'Demo Showcase' : 'Local Only (Not on Cloud)'}
           </span>
         </div>
 
@@ -196,7 +276,7 @@ export function DashboardPage() {
             <span className="hidden sm:inline">Guide</span>
           </button>
 
-          <span className="hidden md:inline-block font-mono text-[11px] text-zinc-400 max-w-[180px] truncate">
+          <span className="hidden md:inline-block font-mono text-[11px] text-zinc-400 max-w-[170px] truncate">
             {session.user.email}
           </span>
 
@@ -269,9 +349,12 @@ export function DashboardPage() {
             <SqlEditorTab
               engine={engineRef.current}
               store={storeRef.current}
+              activeProject={activeProject}
               settings={settings}
               apiBaseUrl={apiBaseUrl}
               onUpdateSettings={handleSaveSettings}
+              onCreateProject={(name) => void handleCreateProject(name)}
+              onNavigateTab={setActiveTab}
               onRefresh={() => refreshData()}
             />
           )}
@@ -305,9 +388,14 @@ export function DashboardPage() {
 
           {activeTab === 'simulation' && (
             <SimulationTab
+              activeProject={activeProject}
               settings={settings}
               lsn={lsn}
-              onUpdateSettings={handleSaveSettings}
+              totalKeys={allKeys.length}
+              workingItems={workingItems}
+              episodes={episodes}
+              allFacts={allFacts}
+              onNavigateTab={setActiveTab}
             />
           )}
 

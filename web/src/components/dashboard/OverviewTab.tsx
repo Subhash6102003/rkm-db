@@ -147,21 +147,27 @@ export function OverviewTab({
           <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-zinc-400 mr-1">
             <Layers className="h-3.5 w-3.5 text-[#e5a952]" /> Active Modules:
           </span>
-          {activeModules.map((mod) => (
-            <span
-              key={mod.id}
-              className="rounded border border-[#e5a952]/30 bg-[#e5a952]/10 px-2.5 py-0.5 font-mono text-[11px] text-[#e5a952]"
-            >
-              {mod.name}
+          {activeModules.length === 0 ? (
+            <span className="font-mono text-[11px] text-zinc-500">
+              None selected — open SQL Editor to pick 1–6 modules
             </span>
-          ))}
+          ) : (
+            activeModules.map((mod) => (
+              <span
+                key={mod.id}
+                className="rounded border border-[#e5a952]/30 bg-[#e5a952]/10 px-2.5 py-0.5 font-mono text-[11px] text-[#e5a952]"
+              >
+                {mod.name}
+              </span>
+            ))
+          )}
         </div>
         <button
           type="button"
           onClick={() => onNavigateTab('simulation')}
           className="inline-flex items-center gap-1 font-mono text-[11px] text-zinc-300 hover:text-[#e5a952] cursor-pointer"
         >
-          <span>Simulate Instance</span>
+          <span>Open Topology Simulation</span>
           <ArrowRight className="h-3 w-3" />
         </button>
       </div>

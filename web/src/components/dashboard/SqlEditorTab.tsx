@@ -1,149 +1,192 @@
-import { useState } from 'react';
-import { Check, Code2, Copy, Layers, Play, Terminal } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import {
+  Activity,
+  ArrowRight,
+  Check,
+  Code2,
+  Copy,
+  FolderPlus,
+  HardDrive,
+  Layers,
+  Play,
+  Terminal,
+} from 'lucide-react';
 import type { RKMStore } from '@rkm/memory/store.js';
 import {
   LocalPersistentStorageEngine,
   RKM_MODULES,
+  buildSqlForModules,
   executeRkmqlScript,
   type RkmModuleId,
   type RkmqlExecutionResult,
+  type StudioProject,
   type StudioSettings,
 } from '../../lib/persistentEngine';
+import type { ConsoleTabId } from './OverviewTab';
 
 interface SqlEditorTabProps {
   engine: LocalPersistentStorageEngine;
   store: RKMStore;
+  activeProject: StudioProject;
   settings: StudioSettings;
   apiBaseUrl: string;
   onUpdateSettings: (next: StudioSettings) => void;
+  onCreateProject: (projectName: string) => void;
+  onNavigateTab: (tab: ConsoleTabId) => void;
   onRefresh: () => Promise<void>;
 }
 
-const PRESET_SCRIPTS = [
+const PRESET_RECIPES: Array<{ label: string; modules: RkmModuleId[]; code: string }> = [
   {
-    label: 'Compose 3-DB Stack + Recall',
-    code: `-- Compose a unified 3-in-1 instance (no 3 separate cloud bills)
+    label: '2 DBs (SQL + Cache)',
+    modules: ['sql', 'cache'],
+    code: `-- Combine SQL + Fast Cache into 1 local instance (1 bill instead of 2)
+COMPOSE ENGINE (sql, cache);
+CREATE MEMORY TABLE users (id TEXT PRIMARY KEY, plan TEXT);
+SET WORKING 'active_plan' = 'Pro Unified';
+ASSERT FACT ('Account', 'tier', 'Pro Unified') CONFIDENCE 0.99;
+SHOW WORKING;
+SHOW FACTS;`,
+  },
+  {
+    label: '3 DBs (SQL + Cache + Docs)',
+    modules: ['sql', 'cache', 'docs'],
+    code: `-- Combine 3 databases into 1 local instance (no 3 separate cloud bills)
 COMPOSE ENGINE (sql, cache, docs);
-CREATE MEMORY TABLE client_projects (id TEXT PRIMARY KEY, budget TEXT, deadline DATE);
-SET WORKING 'current_focus' = 'Unified 3-Database Stack';
+CREATE MEMORY TABLE orders (id TEXT PRIMARY KEY, status TEXT);
+SET WORKING 'current_focus' = 'Checkout Launch';
+INGEST EPISODE 'user': 'API rate limit updated to 5 requests per minute.';
+ASSERT FACT ('API', 'rate_limit', '5 req/min') CONFIDENCE 0.99;
+RECALL 'What is our API rate limit?' TOKEN_BUDGET 1200;`,
+  },
+  {
+    label: 'All 6 DBs (Full AI Memory)',
+    modules: ['sql', 'cache', 'docs', 'vector', 'graph', 'search'],
+    code: `-- Full 6-in-1 AI Memory Stack
+COMPOSE ENGINE (sql, cache, docs, vector, graph, search);
+INGEST EPISODE 'user': 'Executive leadership approved $65,000 budget.';
 ASSERT FACT ('Project', 'budget', '$65,000') CONFIDENCE 0.99;
-RECALL 'What is the user budget and project deadline?' TOKEN_BUDGET 1500;`,
-  },
-  {
-    label: 'Full 6-in-1 AI Memory Flow',
-    code: `COMPOSE ENGINE (sql, cache, docs, vector, graph, search);
-INGEST EPISODE 'user': 'Confirmed deployment target on Vercel + Render.';
-ASSERT FACT ('Deployment', 'host', 'Vercel + Render') CONFIDENCE 0.98;
-RECALL 'Where is the deployment hosted and what is our budget?' TOKEN_BUDGET 1200;`,
-  },
-  {
-    label: 'Inspect Keyspace & Facts',
-    code: `SHOW WORKING;
-SHOW FACTS;
-SHOW KEYS;`,
+RECALL 'What is the project budget and deadline?' TOKEN_BUDGET 1500;`,
   },
 ];
 
 export function SqlEditorTab({
   engine,
   store,
+  activeProject,
   settings,
   apiBaseUrl,
   onUpdateSettings,
+  onCreateProject,
+  onNavigateTab,
   onRefresh,
 }: SqlEditorTabProps) {
-  const [script, setScript] = useState(PRESET_SCRIPTS[0].code);
+  const [script, setScript] = useState(() =>
+    buildSqlForModules(settings.enabledModules, activeProject.id)
+  );
+  const [newProjectName, setNewProjectName] = useState('');
   const [execResult, setExecResult] = useState<RkmqlExecutionResult | null>(null);
   const [running, setRunning] = useState(false);
   const [outputTab, setOutputTab] = useState<'results' | 'generated'>('results');
   const [codeLang, setCodeLang] = useState<'ts' | 'python' | 'rust'>('ts');
   const [copiedCode, setCopiedCode] = useState(false);
 
+  // When switching between projects, sync the starter script cleanly
+  useEffect(() => {
+    setScript(buildSqlForModules(settings.enabledModules, activeProject.id));
+    setExecResult(null);
+  }, [activeProject.id]);
+
   const selectedModules = RKM_MODULES.filter((m) => settings.enabledModules.includes(m.id));
   const legacySaved = selectedModules.reduce((acc, m) => acc + m.legacyMonthlyUsd, 0);
 
   const toggleModule = (id: RkmModuleId) => {
     const exists = settings.enabledModules.includes(id);
-    if (exists && settings.enabledModules.length === 1) return; // keep at least 1 active
     const nextModules = exists
       ? settings.enabledModules.filter((m) => m !== id)
       : [...settings.enabledModules, id];
     onUpdateSettings({ ...settings, enabledModules: nextModules });
+    setScript(buildSqlForModules(nextModules, activeProject.id));
   };
 
-  const handleRunScript = async () => {
+  const applyPreset = (preset: (typeof PRESET_RECIPES)[number]) => {
+    onUpdateSettings({ ...settings, enabledModules: preset.modules });
+    setScript(preset.code);
+  };
+
+  const handleRunAndBuild = async () => {
     setRunning(true);
     try {
       const res = await executeRkmqlScript(script, store, engine, settings);
       setExecResult(res);
       setOutputTab('results');
-      if (res.updatedModules) {
-        onUpdateSettings({ ...settings, enabledModules: res.updatedModules });
-      }
+
+      const errorCount = res.steps.filter((s) => s.status === 'error').length;
+      const nextModules = res.updatedModules || settings.enabledModules;
+
+      onUpdateSettings({
+        ...settings,
+        enabledModules: nextModules,
+        lastRun: {
+          status: errorCount === 0 && res.steps.length > 0 ? 'pass' : 'fail',
+          ranAt: new Date().toISOString(),
+          statementCount: res.steps.length,
+          errorCount,
+          lastRecallTokensUsed: res.lastRecallTokensUsed,
+          lastRecallBudget: res.lastRecallBudget,
+          summary:
+            errorCount === 0
+              ? `Validated ${res.steps.length} statements locally in ${res.elapsedMs.toFixed(1)}ms`
+              : `${errorCount} statement error(s) detected during local run`,
+        },
+      });
       await onRefresh();
     } finally {
       setRunning(false);
     }
   };
 
+  const handleCreate = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newProjectName.trim()) return;
+    onCreateProject(newProjectName.trim());
+    setNewProjectName('');
+  };
+
   const effectiveUrl = apiBaseUrl || 'https://rkm-db.onrender.com';
   const generatedCode = {
-    ts: `// Generated Unified RKMdb Instance (${selectedModules.length} modules -> 1 Bill)
-// Composed: ${selectedModules.map((m) => m.name).join(' + ')}
+    ts: `// Generated Local Unified RKMdb Config (${selectedModules.length} DBs -> 1 Instance)
 import { MemoryStorageEngine, RKMStore, RecallPlanner } from 'rkm-db';
 
-const engine = new MemoryStorageEngine();
-const db = new RKMStore(engine);
+const db = new RKMStore(new MemoryStorageEngine());
 const planner = new RecallPlanner(db);
 
-// Commit working cache, episodic log & bitemporal fact in one unified engine
-${settings.enabledModules.includes('cache') ? `await db.setWorkingMemory('${settings.tenantId}', '${settings.sessionId}', 'mode', 'unified');` : ''}
-${settings.enabledModules.includes('docs') ? `const ev = await db.appendEpisodicEvent('${settings.tenantId}', '${settings.sessionId}', 'user', 'Budget approved at $65,000');` : `const ev = { id: 'ev_init' };`}
-${settings.enabledModules.includes('graph') || settings.enabledModules.includes('sql') ? `await db.assertFact('${settings.tenantId}', 'Project', 'budget', '$65,000', ev.id, 0.99);` : ''}
+${selectedModules.map((m) => `// Enabled Module: ${m.name} (Replaces ${m.replaces})`).join('\n')}
+const ev = await db.appendEpisodicEvent('${settings.tenantId}', '${settings.sessionId}', 'user', 'Budget approved at $50,000');
+await db.assertFact('${settings.tenantId}', 'Project', 'budget', '$50,000', ev.id, 0.99);
 
-// Query via Value-Density RECALL (or HTTP POST ${effectiveUrl}/api/recall)
-const context = await planner.recall('${settings.tenantId}', '${settings.sessionId}', 'What is our budget?', 1500);
-console.log(context.rawCombinedPrompt);`,
-    python: `# Generated Unified RKMdb Client (${selectedModules.length} modules -> 1 Instance)
+const res = await planner.recall('${settings.tenantId}', '${settings.sessionId}', 'What is our budget?', 1200);
+console.log(res.rawCombinedPrompt);`,
+    python: `# Local/Remote Python Client (${selectedModules.length} DBs Unified)
 import requests
 
 API_URL = "${effectiveUrl}"
 HEADERS = {"Authorization": "Bearer ${settings.apiKey}", "Content-Type": "application/json"}
 
-# Write to unified SQL / Cache / Episodic / Vector engine in one HTTP call
 requests.post(f"{API_URL}/api/memory/ingest", headers=HEADERS, json={
     "tenantId": "${settings.tenantId}",
     "sessionId": "${settings.sessionId}",
-    "content": "Budget approved at $65,000",
-    "subject": "Project",
-    "predicate": "budget",
-    "object": "$65,000"
-})
-
-# Recall compressed prompt context
-res = requests.post(f"{API_URL}/api/recall", headers=HEADERS, json={
-    "tenantId": "${settings.tenantId}",
-    "sessionId": "${settings.sessionId}",
-    "query": "What is our budget?",
-    "tokenBudget": 1500
-}).json()
-print(res["rawCombinedPrompt"])`,
-    rust: `// Generated Unified Rust Core (${selectedModules.length} modules compiled into 1 binary)
-use std::sync::Arc;
+    "content": "API rate limit is 5 req/min",
+    "subject": "API",
+    "predicate": "rate_limit",
+    "object": "5 req/min"
+})`,
+    rust: `use std::sync::Arc;
 use rkm_core::{MemoryStorageEngine, RecallPlanner, RkmStore};
 
-fn main() -> rkm_core::Result<()> {
-    let engine = Arc::new(MemoryStorageEngine::new());
-    let store = Arc::new(RkmStore::new(engine));
-    let planner = RecallPlanner::new(store.clone());
-
-    let ev = store.append_episodic_event("${settings.tenantId}", "${settings.sessionId}", "user", "Budget is $65k")?;
-    store.assert_fact("${settings.tenantId}", "Project", "budget", "$65,000", &ev.id, 0.99, None)?;
-
-    let out = planner.recall("${settings.tenantId}", "${settings.sessionId}", "What is our budget?", 1500)?;
-    println!("{} ({} tokens)", out.raw_prompt, out.tokens_used);
-    Ok(())
-}`,
+let engine = Arc::new(MemoryStorageEngine::new());
+let store = Arc::new(RkmStore::new(engine));
+let planner = RecallPlanner::new(store.clone());`,
   };
 
   const handleCopyCode = async () => {
@@ -154,33 +197,66 @@ fn main() -> rkm_core::Result<()> {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/[0.08] pb-5">
+      {/* Transparent Local-Only Banner */}
+      <div className="rounded-lg border border-blue-500/30 bg-blue-500/10 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5 text-xs text-blue-200">
+          <HardDrive className="h-4 w-4 text-blue-400 shrink-0" />
+          <span>
+            <strong>Local Simulation &amp; Execution Mode:</strong> Custom projects run and save
+            strictly locally inside your studio to test &amp; visualize your database design.{' '}
+            <span className="text-blue-300 underline">Not uploaded to external cloud servers.</span>
+          </span>
+        </div>
+        <span className="font-mono text-[10px] uppercase tracking-wider text-blue-300 shrink-0">
+          {activeProject.isDemo ? 'Demo Showcase' : `Local Project: ${activeProject.id}`}
+        </span>
+      </div>
+
+      {/* Header + New Local Project Creator */}
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-white/[0.08] pb-5">
         <div>
           <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#e5a952]">
-            Unified Engine Composer &amp; SQL Runner
+            Step 1: Create Project &amp; Compose Engine · Step 2: Run &amp; Visualize
           </div>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-white">
-            SQL &amp; Memory Code Editor
+            SQL &amp; Simulation Builder
           </h1>
           <p className="mt-1 text-xs text-zinc-400">
-            Select any 1–6 databases to combine into one instance, run RKMQL statements live, and
-            export production code.
+            Select only the databases your project needs (1, 2, 3, or all 6), paste/edit SQL below,
+            and click <strong>Run &amp; Generate Simulation</strong>.
           </p>
         </div>
 
-        <div className="rounded border border-[#e5a952]/30 bg-[#e5a952]/10 px-3 py-1.5 font-mono text-xs text-[#e5a952] tabular-nums self-start">
-          {selectedModules.length} DBs Composed → 1 Bill (Save ~${legacySaved}/mo)
-        </div>
+        <form onSubmit={handleCreate} className="flex items-center gap-2 shrink-0">
+          <input
+            type="text"
+            value={newProjectName}
+            onChange={(e) => setNewProjectName(e.target.value)}
+            placeholder="New local project name..."
+            className="rounded border border-white/[0.12] bg-[#111114] px-3 py-1.5 font-mono text-xs text-white focus:border-[#e5a952] focus:outline-none w-48"
+          />
+          <button
+            type="submit"
+            className="inline-flex items-center gap-1.5 rounded border border-[#e5a952]/40 bg-[#e5a952]/15 px-3 py-1.5 font-mono text-xs font-semibold text-[#e5a952] hover:bg-[#e5a952]/25 cursor-pointer"
+          >
+            <FolderPlus className="h-3.5 w-3.5" />
+            <span>+ New Local Project</span>
+          </button>
+        </form>
       </div>
 
-      {/* Modular Database Selector (Pick 1, 2, 3, or 6) */}
+      {/* Step 1: Intentional Module Picker (Clean when unselected!) */}
       <div className="rounded-lg border border-white/[0.08] bg-[#111114] p-4 space-y-3">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 font-mono text-xs text-white">
             <Layers className="h-4 w-4 text-[#e5a952]" />
-            <span>Compose Database Modules Into Single Instance</span>
+            <span>Step 1 · Select Database Modules to Combine ({selectedModules.length}/6 chosen)</span>
           </span>
-          <span className="font-mono text-[10px] text-zinc-500">Click to toggle modules</span>
+          <span className="font-mono text-[11px] text-emerald-400 tabular-nums">
+            {selectedModules.length === 0
+              ? 'No modules selected yet — click boxes below or pick a starter recipe'
+              : `${selectedModules.length} DBs Unified → 1 Bill (Save ~$${legacySaved}/mo)`}
+          </span>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
@@ -193,13 +269,13 @@ fn main() -> rkm_core::Result<()> {
                 onClick={() => toggleModule(mod.id)}
                 className={`text-left rounded border p-2.5 transition-snappy cursor-pointer ${
                   active
-                    ? 'border-[#e5a952] bg-[#e5a952]/10'
-                    : 'border-white/[0.08] bg-[#09090b] opacity-60 hover:opacity-100'
+                    ? 'border-[#e5a952] bg-[#e5a952]/12'
+                    : 'border-white/[0.1] bg-[#09090b] hover:border-white/25'
                 }`}
               >
                 <div className="flex items-center justify-between font-mono text-[10px]">
-                  <span className={active ? 'text-[#e5a952] font-bold uppercase' : 'text-zinc-500 uppercase'}>
-                    {mod.id}
+                  <span className={active ? 'text-[#e5a952] font-bold uppercase' : 'text-zinc-400 uppercase'}>
+                    {active ? `✓ ${mod.id}` : mod.id}
                   </span>
                   <span className="text-zinc-500 tabular-nums">${mod.legacyMonthlyUsd}/mo</span>
                 </div>
@@ -211,15 +287,16 @@ fn main() -> rkm_core::Result<()> {
         </div>
       </div>
 
-      {/* Interactive SQL / RKMQL Editor */}
+      {/* Step 2: SQL / RKMQL Editor */}
       <div className="overflow-hidden rounded-lg border border-white/[0.1] bg-[#0d0d10]">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] bg-[#111114] px-4 py-2.5">
           <div className="flex flex-wrap items-center gap-1.5">
-            {PRESET_SCRIPTS.map((p) => (
+            <span className="font-mono text-[10px] uppercase text-zinc-500 mr-1">Starter Recipes:</span>
+            {PRESET_RECIPES.map((p) => (
               <button
                 key={p.label}
                 type="button"
-                onClick={() => setScript(p.code)}
+                onClick={() => applyPreset(p)}
                 className="rounded border border-white/[0.08] bg-[#09090b] px-2.5 py-1 font-mono text-[10px] text-zinc-300 hover:border-[#e5a952]/40 hover:text-[#e5a952] transition-snappy cursor-pointer"
               >
                 {p.label}
@@ -229,17 +306,17 @@ fn main() -> rkm_core::Result<()> {
 
           <button
             type="button"
-            onClick={() => void handleRunScript()}
+            onClick={() => void handleRunAndBuild()}
             disabled={running}
             className="inline-flex items-center gap-1.5 rounded bg-[#e5a952] px-3.5 py-1.5 font-mono text-xs font-semibold text-[#09090b] hover:bg-[#eab86c] transition-snappy cursor-pointer"
           >
             <Play className="h-3.5 w-3.5 fill-current" />
-            <span>{running ? 'Running...' : 'Run Script'}</span>
+            <span>{running ? 'Running...' : 'Run & Generate Simulation'}</span>
           </button>
         </div>
 
         <textarea
-          rows={7}
+          rows={8}
           value={script}
           onChange={(e) => setScript(e.target.value)}
           spellCheck={false}
@@ -247,8 +324,8 @@ fn main() -> rkm_core::Result<()> {
           className="w-full bg-[#09090b] p-4 font-mono text-xs leading-relaxed text-zinc-100 focus:outline-none border-b border-white/[0.08]"
         />
 
-        {/* Bottom Results / Generated Code Tabs */}
-        <div className="bg-[#111114] px-4 py-2 flex items-center justify-between border-b border-white/[0.08]">
+        {/* Execution Output + View Topology Jump Button */}
+        <div className="bg-[#111114] px-4 py-2 flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08]">
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -260,7 +337,7 @@ fn main() -> rkm_core::Result<()> {
               }`}
             >
               <Terminal className="h-3.5 w-3.5" />
-              <span>Execution Results</span>
+              <span>Local Execution Log</span>
             </button>
             <button
               type="button"
@@ -272,21 +349,32 @@ fn main() -> rkm_core::Result<()> {
               }`}
             >
               <Code2 className="h-3.5 w-3.5" />
-              <span>Generated App Code ({selectedModules.length} DBs)</span>
+              <span>Export App Code ({selectedModules.length} DBs)</span>
             </button>
           </div>
 
-          {execResult && outputTab === 'results' && (
-            <span className="font-mono text-[10px] text-emerald-400 tabular-nums">
-              Executed {execResult.steps.length} statements in {execResult.elapsedMs.toFixed(2)}ms
-            </span>
-          )}
+          <div className="flex items-center gap-3">
+            {execResult && (
+              <span className="font-mono text-[10px] text-emerald-400 tabular-nums">
+                Saved locally · {execResult.steps.length} statements in {execResult.elapsedMs.toFixed(1)}ms
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={() => onNavigateTab('simulation')}
+              className="inline-flex items-center gap-1.5 rounded border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 font-mono text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500/25 cursor-pointer"
+            >
+              <Activity className="h-3 w-3" />
+              <span>Open Live Topology Simulation</span>
+              <ArrowRight className="h-3 w-3" />
+            </button>
+          </div>
         </div>
 
-        <div className="p-4 bg-[#09090b] min-h-[180px]">
+        <div className="p-4 bg-[#09090b] min-h-[160px]">
           {outputTab === 'results' ? (
             execResult ? (
-              <div className="space-y-3 font-mono text-xs">
+              <div className="space-y-2.5 font-mono text-xs">
                 {execResult.steps.map((s, idx) => (
                   <div
                     key={`${s.statement}-${idx}`}
@@ -306,15 +394,11 @@ fn main() -> rkm_core::Result<()> {
                         {s.status}
                       </span>
                     </div>
-                    <div
-                      className={`mt-1 ${
-                        s.status === 'ok' ? 'text-[#e5a952]' : 'text-red-200'
-                      }`}
-                    >
+                    <div className={`mt-1 ${s.status === 'ok' ? 'text-[#e5a952]' : 'text-red-200'}`}>
                       {s.message}
                     </div>
                     {s.data !== undefined && (
-                      <pre className="mt-2 max-h-40 overflow-auto rounded bg-[#09090b] p-2 text-[11px] text-zinc-300 border border-white/[0.06]">
+                      <pre className="mt-2 max-h-36 overflow-auto rounded bg-[#09090b] p-2 text-[11px] text-zinc-300 border border-white/[0.06]">
                         {JSON.stringify(s.data, null, 2)}
                       </pre>
                     )}
@@ -323,7 +407,7 @@ fn main() -> rkm_core::Result<()> {
               </div>
             ) : (
               <div className="font-mono text-xs text-zinc-500 py-8 text-center">
-                Click <strong>Run Script</strong> above to execute statements live against your workspace.
+                Pick modules or paste SQL above and click <strong>Run &amp; Generate Simulation</strong>.
               </div>
             )
           ) : (

@@ -9,13 +9,17 @@ interface GuideTabProps {
 const GUIDE_SECTIONS = [
   {
     id: 'compose',
-    title: '1. Combine Any 1–6 Databases Into One Instance',
+    title: '1. Create a Local Project, Pick Modules & Run SQL',
     tab: 'sql' as ConsoleTabId,
-    tabLabel: 'Open SQL & Code Editor',
+    tabLabel: 'Open SQL & Simulation Builder',
     summary:
-      'Pick only what your project needs (e.g., Cache + SQL + Docs, or all 6) so you generate one unified engine and one single bill.',
+      'Click "+ New Local Project" (saved locally only, never uploaded to cloud), toggle 1–6 databases (e.g., SQL + Cache + Docs), paste SQL below, and click Run & Generate Simulation to validate and populate the live Topology graph.',
     snippet: `COMPOSE ENGINE (sql, cache, docs);
-CREATE MEMORY TABLE orders (id TEXT PRIMARY KEY, status TEXT);`,
+CREATE MEMORY TABLE orders (id TEXT PRIMARY KEY, status TEXT);
+SET WORKING 'active_project' = 'orders_app';
+INGEST EPISODE 'user': 'API rate limit set to 5 req/min.';
+ASSERT FACT ('API', 'rate_limit', '5 req/min') CONFIDENCE 0.99;
+RECALL 'What is our API rate limit?' TOKEN_BUDGET 1200;`,
   },
   {
     id: 'bitemporal',

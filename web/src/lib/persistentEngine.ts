@@ -19,42 +19,42 @@ export const RKM_MODULES: RkmModuleMeta[] = [
     name: 'SQL Relational Tables',
     replaces: 'Managed PostgreSQL',
     legacyMonthlyUsd: 25,
-    description: 'Typed records, tenant namespaces, and atomic ACID batches.',
+    description: 'Typed records, schemas, and atomic ACID batches.',
   },
   {
     id: 'cache',
     name: 'Fast Session Cache',
     replaces: 'Managed Redis',
     legacyMonthlyUsd: 15,
-    description: 'Working memory ring buffer for sub-millisecond session state.',
+    description: 'Working memory ring buffer for sub-ms session state.',
   },
   {
     id: 'docs',
     name: 'Chat & Document Store',
     replaces: 'MongoDB / S3 Logs',
     legacyMonthlyUsd: 28,
-    description: 'Append-only episodic conversation ledger with monotonic LSN.',
+    description: 'Append-only episodic conversation ledger with LSN.',
   },
   {
     id: 'vector',
     name: 'Semantic Vector Search',
     replaces: 'Pinecone / Vector DB',
     legacyMonthlyUsd: 70,
-    description: 'Model-isolated PQ8 quantized embeddings (4x–8x RAM saved).',
+    description: 'Model-isolated PQ8 embeddings (4x–8x RAM saved).',
   },
   {
     id: 'graph',
     name: 'Bitemporal Knowledge Graph',
     replaces: 'Neo4j Graph DB',
     legacyMonthlyUsd: 65,
-    description: 'Non-destructive fact supersession & entity provenance links.',
+    description: 'Non-destructive fact supersession & provenance.',
   },
   {
     id: 'search',
     name: 'Full-Text Keyword Search',
     replaces: 'Elasticsearch Cluster',
     legacyMonthlyUsd: 35,
-    description: 'Hybrid BM25 lexical matching + sub-intent query decomposition.',
+    description: 'Hybrid BM25 lexical matching + sub-intent split.',
   },
 ];
 
@@ -66,6 +66,23 @@ export const DEFAULT_VECTOR_HEADER: VectorSpaceHeader = {
   distanceMetric: 'cosine',
   quantization: 'PQ8',
 };
+
+export interface StudioProject {
+  id: string;
+  name: string;
+  isDemo: boolean;
+  createdAt: string;
+}
+
+export interface LastRunSummary {
+  status: 'idle' | 'pass' | 'fail';
+  ranAt: string;
+  statementCount: number;
+  errorCount: number;
+  summary: string;
+  lastRecallTokensUsed?: number;
+  lastRecallBudget?: number;
+}
 
 export interface StudioSettings {
   engineMode: 'local' | 'render';
@@ -79,6 +96,7 @@ export interface StudioSettings {
   mcpKey: string;
   logDrainUrl: string;
   planTier: 'Free Developer' | 'Pro Unified';
+  lastRun?: LastRunSummary;
 }
 
 export function generateToken(prefix: string): string {
@@ -87,6 +105,13 @@ export function generateToken(prefix: string): string {
   const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
   return `${prefix}_${hex}`;
 }
+
+export const DEMO_PROJECT: StudioProject = {
+  id: 'org_alpha',
+  name: 'Demo Showcase (3-Week Trace)',
+  isDemo: true,
+  createdAt: '2026-11-27T00:00:00Z',
+};
 
 export const DEFAULT_STUDIO_SETTINGS: StudioSettings = {
   engineMode: 'local',
@@ -102,6 +127,39 @@ export const DEFAULT_STUDIO_SETTINGS: StudioSettings = {
   planTier: 'Free Developer',
 };
 
+export function createCustomProjectSettings(projectId: string): StudioSettings {
+  return {
+    ...DEFAULT_STUDIO_SETTINGS,
+    tenantId: projectId,
+    sessionId: 'session_01',
+    // Clean slate: user deliberately picks 1, 2, 3, or 6 modules!
+    enabledModules: [],
+    lastRun: {
+      status: 'idle',
+      ranAt: '',
+      statementCount: 0,
+      errorCount: 0,
+      summary: 'Empty local workspace — pick modules and run SQL to generate simulation.',
+    },
+  };
+}
+
+export function loadUserProjects(userId: string): StudioProject[] {
+  try {
+    const raw = localStorage.getItem(`rkmdb_projects_v1_${userId}`);
+    if (!raw) return [DEMO_PROJECT];
+    const parsed = JSON.parse(raw) as StudioProject[];
+    if (!Array.isArray(parsed) || parsed.length === 0) return [DEMO_PROJECT];
+    return parsed;
+  } catch {
+    return [DEMO_PROJECT];
+  }
+}
+
+export function saveUserProjects(userId: string, projects: StudioProject[]): void {
+  localStorage.setItem(`rkmdb_projects_v1_${userId}`, JSON.stringify(projects));
+}
+
 interface PersistedSnapshot {
   lsn: number;
   entries: Array<[string, string]>;
@@ -109,15 +167,19 @@ interface PersistedSnapshot {
 
 /**
  * Browser-persisted ordered Keyspace StorageEngine backed by localStorage,
- * scoped cleanly to each authenticated user's ID.
+ * scoped cleanly to (userId, projectId).
  */
 export class LocalPersistentStorageEngine implements StorageEngine {
   private storageKey: string;
   private store: Map<string, string> = new Map();
   private currentLsn: number = 0;
 
-  constructor(userId: string) {
-    this.storageKey = `rkmdb_studio_v1_${userId}`;
+  constructor(userId: string, projectId: string = 'org_alpha') {
+    const legacyKey = `rkmdb_studio_v1_${userId}`;
+    this.storageKey =
+      projectId === 'org_alpha'
+        ? legacyKey
+        : `rkmdb_studio_v2_${userId}_${projectId}`;
     this.load();
   }
 
@@ -308,10 +370,35 @@ export async function seedStudioDemo(
   await store.setWorkingMemory(tenantId, sessionId, 'active_user', 'Principal Engineer');
 }
 
-/**
- * Deterministic local 384-d semantic + character n-gram feature hashing embedder.
- * Produces an L2-normalized vector matching bge-small-en-v1.5 dimensions cleanly offline.
- */
+export function buildSqlForModules(modules: RkmModuleId[], projectId: string): string {
+  if (modules.length === 0) {
+    return `-- Step 1: Select 1 to 6 database modules above, OR paste your own RKMQL statements below.\n-- Example:\nCOMPOSE ENGINE (sql, cache, docs);\nCREATE MEMORY TABLE app_users (id TEXT PRIMARY KEY, plan TEXT);\nSET WORKING 'active_project' = '${projectId}';\nINGEST EPISODE 'user': 'Approved budget is $50,000 for Q4 launch.';\nASSERT FACT ('Project', 'budget', '$50,000') CONFIDENCE 0.99;\nRECALL 'What is the project budget?' TOKEN_BUDGET 1200;`;
+  }
+
+  const lines: string[] = [
+    `-- Generated for local project "${projectId}" (${modules.length} module${modules.length > 1 ? 's' : ''} -> 1 unified engine)`,
+    `COMPOSE ENGINE (${modules.join(', ')});`,
+  ];
+
+  if (modules.includes('sql')) {
+    lines.push(`CREATE MEMORY TABLE ${projectId.replace(/[^a-zA-Z0-9_]/g, '_')}_records (id TEXT PRIMARY KEY, status TEXT);`);
+  }
+  if (modules.includes('cache')) {
+    lines.push(`SET WORKING 'active_project' = '${projectId}';`);
+  }
+  if (modules.includes('docs')) {
+    lines.push(`INGEST EPISODE 'user': 'API limit configured at 5 requests per minute.';`);
+  }
+  if (modules.includes('graph') || modules.includes('sql')) {
+    lines.push(`ASSERT FACT ('API', 'rate_limit', '5 req/min') CONFIDENCE 0.99;`);
+  }
+  if (modules.includes('vector') || modules.includes('search') || modules.length >= 2) {
+    lines.push(`RECALL 'What is our API rate limit and active project?' TOKEN_BUDGET 1200;`);
+  }
+
+  return lines.join('\n');
+}
+
 export function embedText384(text: string): number[] {
   const dims = 384;
   const vec = new Array<number>(dims).fill(0);
@@ -368,13 +455,11 @@ export interface RkmqlExecutionStep {
 export interface RkmqlExecutionResult {
   steps: RkmqlExecutionStep[];
   updatedModules?: RkmModuleId[];
+  lastRecallTokensUsed?: number;
+  lastRecallBudget?: number;
   elapsedMs: number;
 }
 
-/**
- * Executes RKMQL (SQL + Memory Engine declarative statements) against the real active RKMStore
- * and LocalPersistentStorageEngine.
- */
 export async function executeRkmqlScript(
   script: string,
   store: RKMStore,
@@ -389,10 +474,11 @@ export async function executeRkmqlScript(
 
   const steps: RkmqlExecutionStep[] = [];
   let updatedModules: RkmModuleId[] | undefined;
+  let lastRecallTokensUsed: number | undefined;
+  let lastRecallBudget: number | undefined;
 
   for (const stmt of lines) {
     try {
-      // 1. COMPOSE ENGINE (cache, sql, docs)
       const composeMatch = stmt.match(/^COMPOSE\s+ENGINE\s*\(([^)]+)\)$/i);
       if (composeMatch) {
         const requested = composeMatch[1]
@@ -408,12 +494,11 @@ export async function executeRkmqlScript(
         steps.push({
           statement: stmt,
           status: 'ok',
-          message: `Composed 1 unified RKMdb instance with ${requested.length} modules: [${requested.join(', ')}]`,
+          message: `Composed 1 unified local instance with ${requested.length} modules: [${requested.join(', ')}]`,
         });
         continue;
       }
 
-      // 2. CREATE TABLE / MEMORY TABLE name (cols...)
       const tableMatch = stmt.match(/^CREATE\s+(?:MEMORY\s+)?TABLE\s+([a-zA-Z0-9_]+)\s*\((.+)\)$/i);
       if (tableMatch) {
         const tableName = tableMatch[1];
@@ -425,24 +510,22 @@ export async function executeRkmqlScript(
         steps.push({
           statement: stmt,
           status: 'ok',
-          message: `Created unified schema "${tableName}" inside single ordered keyspace.`,
+          message: `Saved schema "${tableName}" locally inside unified keyspace.`,
         });
         continue;
       }
 
-      // 3. SET WORKING 'key' = 'value'
       const workMatch = stmt.match(/^SET\s+WORKING\s+['"]([^'"]+)['"]\s*=\s*['"]([^'"]+)['"]$/i);
       if (workMatch) {
         await store.setWorkingMemory(settings.tenantId, settings.sessionId, workMatch[1], workMatch[2]);
         steps.push({
           statement: stmt,
           status: 'ok',
-          message: `Working memory updated: ${workMatch[1]} = ${workMatch[2]}`,
+          message: `Working cache updated locally: ${workMatch[1]} = ${workMatch[2]}`,
         });
         continue;
       }
 
-      // 4. INGEST EPISODE 'speaker': 'text'
       const epMatch = stmt.match(
         /^INGEST\s+EPISODE\s+['"]?(user|agent|system|tool)['"]?\s*:\s*['"](.+?)['"]$/i
       );
@@ -457,13 +540,12 @@ export async function executeRkmqlScript(
         steps.push({
           statement: stmt,
           status: 'ok',
-          message: `Appended ${ev.id} (LSN #${ev.sequenceLsn}) & queued async outbox worker.`,
+          message: `Saved ${ev.id} (LSN #${ev.sequenceLsn}) & queued local outbox worker.`,
           data: ev,
         });
         continue;
       }
 
-      // 5. ASSERT FACT ('Subject', 'predicate', 'Object') [CONFIDENCE 0.99]
       const factMatch = stmt.match(
         /^ASSERT\s+FACT\s*\(\s*['"]([^'"]+)['"]\s*,\s*['"]([^'"]+)['"]\s*,\s*['"]([^'"]+)['"]\s*\)(?:\s+CONFIDENCE\s+([0-9.]+))?$/i
       );
@@ -488,14 +570,13 @@ export async function executeRkmqlScript(
           statement: stmt,
           status: 'ok',
           message: created.previousFactId
-            ? `Superseded prior ${subject}.${predicate} → ${objectVal} (history preserved)`
-            : `Asserted ${subject}.${predicate} = ${objectVal}`,
+            ? `Superseded prior ${subject}.${predicate} → ${objectVal} (saved locally)`
+            : `Asserted ${subject}.${predicate} = ${objectVal} (saved locally)`,
           data: created,
         });
         continue;
       }
 
-      // 6. RECALL 'query' [TOKEN_BUDGET 1500]
       const recallMatch = stmt.match(
         /^RECALL\s+['"]([^'"]+)['"](?:\s+TOKEN_BUDGET\s+(\d+))?$/i
       );
@@ -508,6 +589,8 @@ export async function executeRkmqlScript(
           recencyHalfLifeDays: settings.recencyHalfLifeDays,
         });
         const res = await planner.recall(settings.tenantId, settings.sessionId, q, budget);
+        lastRecallTokensUsed = res.tokensUsed;
+        lastRecallBudget = res.tokenBudget;
         steps.push({
           statement: stmt,
           status: 'ok',
@@ -517,13 +600,12 @@ export async function executeRkmqlScript(
         continue;
       }
 
-      // 7. SHOW FACTS / SHOW WORKING / SHOW KEYS
       if (/^SHOW\s+FACTS$/i.test(stmt)) {
         const active = await store.getActiveFacts(settings.tenantId);
         steps.push({
           statement: stmt,
           status: 'ok',
-          message: `Returned ${active.length} active semantic facts.`,
+          message: `Returned ${active.length} active facts.`,
           data: active,
         });
         continue;
@@ -543,7 +625,7 @@ export async function executeRkmqlScript(
         steps.push({
           statement: stmt,
           status: 'ok',
-          message: `Scanned ${keys.length} physical keys across unified keyspace.`,
+          message: `Scanned ${keys.length} physical keys in local workspace.`,
           data: keys.map(([k]) => k),
         });
         continue;
@@ -553,7 +635,7 @@ export async function executeRkmqlScript(
         statement: stmt,
         status: 'error',
         message:
-          'Unrecognized statement. Try COMPOSE ENGINE, SET WORKING, INGEST EPISODE, ASSERT FACT, CREATE MEMORY TABLE, RECALL, or SHOW FACTS.',
+          'Unrecognized statement. Try COMPOSE ENGINE, CREATE MEMORY TABLE, SET WORKING, INGEST EPISODE, ASSERT FACT, RECALL, or SHOW FACTS.',
       });
     } catch (err) {
       steps.push({
@@ -567,6 +649,8 @@ export async function executeRkmqlScript(
   return {
     steps,
     updatedModules,
+    lastRecallTokensUsed,
+    lastRecallBudget,
     elapsedMs: performance.now() - t0,
   };
 }
