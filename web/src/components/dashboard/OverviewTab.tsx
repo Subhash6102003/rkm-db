@@ -2,18 +2,32 @@ import { useEffect, useState } from 'react';
 import {
   Activity,
   ArrowRight,
+  BookOpen,
   Clock,
+  Code2,
   Cpu,
   Database,
   HardDrive,
+  Layers,
   RefreshCw,
-  ShieldCheck,
   Terminal,
 } from 'lucide-react';
 import type { BitemporalFact, EpisodicEvent, WorkingMemoryItem } from '@rkm/types/index.js';
-import type { StudioSettings } from '../../lib/persistentEngine';
+import { RKM_MODULES, type StudioSettings } from '../../lib/persistentEngine';
 
-export type ConsoleTabId = 'overview' | 'database' | 'auth' | 'storage' | 'recall' | 'settings';
+export type ConsoleTabId =
+  | 'overview'
+  | 'sql'
+  | 'database'
+  | 'storage'
+  | 'auth'
+  | 'simulation'
+  | 'edge'
+  | 'recall'
+  | 'observability'
+  | 'integrations'
+  | 'settings'
+  | 'guide';
 
 interface OverviewTabProps {
   settings: StudioSettings;
@@ -49,6 +63,8 @@ export function OverviewTab({
 
   const activeFacts = allFacts.filter((f) => f.validTo === null);
   const supersededCount = allFacts.length - activeFacts.length;
+  const activeModules = RKM_MODULES.filter((m) => settings.enabledModules.includes(m.id));
+  const savedMonthly = activeModules.reduce((acc, m) => acc + m.legacyMonthlyUsd, 0);
 
   const checkRenderHealth = async () => {
     setCheckingHealth(true);
@@ -93,14 +109,13 @@ export function OverviewTab({
             Project Overview
           </div>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-white">
-            {settings.tenantId} <span className="text-zinc-500 font-normal">/ {settings.sessionId}</span>
+            {settings.tenantId}{' '}
+            <span className="text-zinc-500 font-normal">/ {settings.sessionId}</span>
           </h1>
           <p className="mt-1 text-xs text-zinc-400">
-            Active Engine:{' '}
-            <span className="font-mono text-zinc-200">
-              {settings.engineMode === 'local'
-                ? 'Local Persistent Storage (Browser)'
-                : 'Live Render API'}
+            Composed Engine:{' '}
+            <span className="font-mono text-[#e5a952]">
+              {activeModules.length} DBs Unified → 1 Bill (Save ~${savedMonthly}/mo)
             </span>
           </p>
         </div>
@@ -117,13 +132,38 @@ export function OverviewTab({
           </button>
           <button
             type="button"
-            onClick={() => onNavigateTab('recall')}
+            onClick={() => onNavigateTab('sql')}
             className="inline-flex items-center gap-1.5 rounded bg-[#e5a952] px-3.5 py-1.5 text-xs font-semibold text-[#09090b] hover:bg-[#eab86c] transition-snappy cursor-pointer"
           >
-            <Terminal className="h-3.5 w-3.5" />
-            <span>Open RECALL Studio</span>
+            <Code2 className="h-3.5 w-3.5" />
+            <span>Open SQL &amp; Code Editor</span>
           </button>
         </div>
+      </div>
+
+      {/* Composed Modules Pills Strip */}
+      <div className="rounded-lg border border-white/[0.08] bg-[#111114] p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-zinc-400 mr-1">
+            <Layers className="h-3.5 w-3.5 text-[#e5a952]" /> Active Modules:
+          </span>
+          {activeModules.map((mod) => (
+            <span
+              key={mod.id}
+              className="rounded border border-[#e5a952]/30 bg-[#e5a952]/10 px-2.5 py-0.5 font-mono text-[11px] text-[#e5a952]"
+            >
+              {mod.name}
+            </span>
+          ))}
+        </div>
+        <button
+          type="button"
+          onClick={() => onNavigateTab('simulation')}
+          className="inline-flex items-center gap-1 font-mono text-[11px] text-zinc-300 hover:text-[#e5a952] cursor-pointer"
+        >
+          <span>Simulate Instance</span>
+          <ArrowRight className="h-3 w-3" />
+        </button>
       </div>
 
       {/* 4 Live KPI Cards */}
@@ -205,12 +245,15 @@ export function OverviewTab({
 
           {activeFacts.length === 0 ? (
             <div className="rounded border border-white/[0.06] bg-[#09090b] p-4 text-xs text-zinc-500">
-              No active facts stored yet. Add one in the Database tab.
+              No active facts stored yet. Add one in the Database or SQL Editor tab.
             </div>
           ) : (
             <div className="divide-y divide-white/[0.06] rounded border border-white/[0.06] bg-[#09090b]">
               {activeFacts.slice(0, 5).map((fact) => (
-                <div key={fact.id} className="flex items-center justify-between px-3.5 py-2.5 text-xs">
+                <div
+                  key={fact.id}
+                  className="flex items-center justify-between px-3.5 py-2.5 text-xs"
+                >
                   <div>
                     <span className="font-mono text-zinc-400">
                       {fact.subject}.{fact.predicate}
@@ -226,55 +269,58 @@ export function OverviewTab({
           )}
         </div>
 
-        <div className="lg:col-span-5 rounded-lg border border-white/[0.08] bg-[#111114] p-5 space-y-3">
-          <h2 className="text-sm font-semibold text-white">Studio Quick Actions</h2>
+        <div className="lg:col-span-5 rounded-lg border border-white/[0.08] bg-[#111114] p-5 space-y-2.5">
+          <h2 className="text-sm font-semibold text-white mb-2">Studio Quick Access</h2>
 
-          <button
-            type="button"
-            onClick={() => onNavigateTab('storage')}
-            className="flex w-full items-center justify-between rounded border border-white/[0.08] bg-[#09090b] p-3 text-left hover:border-[#e5a952]/40 transition-snappy cursor-pointer"
-          >
-            <div className="flex items-center gap-2.5">
-              <HardDrive className="h-4 w-4 text-[#e5a952]" />
-              <div>
-                <div className="text-xs font-semibold text-white">Inspect Model Vector Space</div>
-                <div className="text-[11px] text-zinc-400">
-                  384-d embeddings (bge-small · PQ8)
+          {[
+            {
+              tab: 'storage' as ConsoleTabId,
+              icon: HardDrive,
+              color: 'text-[#e5a952]',
+              title: 'Inspect Model Vector Space',
+              sub: '384-d embeddings (bge-small · PQ8)',
+            },
+            {
+              tab: 'edge' as ConsoleTabId,
+              icon: Cpu,
+              color: 'text-blue-400',
+              title: 'Edge Functions & Compute',
+              sub: 'Async outbox workers & telemetry',
+            },
+            {
+              tab: 'recall' as ConsoleTabId,
+              icon: Terminal,
+              color: 'text-emerald-400',
+              title: 'RECALL & HTTP API Studio',
+              sub: 'Test compressed prompts & SDK code',
+            },
+            {
+              tab: 'guide' as ConsoleTabId,
+              icon: BookOpen,
+              color: 'text-zinc-300',
+              title: 'Open Interactive Studio Guide',
+              sub: 'RKMQL syntax & step-by-step handbook',
+            },
+          ].map((item) => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.tab}
+                type="button"
+                onClick={() => onNavigateTab(item.tab)}
+                className="flex w-full items-center justify-between rounded border border-white/[0.08] bg-[#09090b] p-3 text-left hover:border-[#e5a952]/40 transition-snappy cursor-pointer"
+              >
+                <div className="flex items-center gap-2.5">
+                  <Icon className={`h-4 w-4 ${item.color}`} />
+                  <div>
+                    <div className="text-xs font-semibold text-white">{item.title}</div>
+                    <div className="text-[11px] text-zinc-400">{item.sub}</div>
+                  </div>
                 </div>
-              </div>
-            </div>
-            <ArrowRight className="h-3.5 w-3.5 text-zinc-500" />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onNavigateTab('auth')}
-            className="flex w-full items-center justify-between rounded border border-white/[0.08] bg-[#09090b] p-3 text-left hover:border-[#e5a952]/40 transition-snappy cursor-pointer"
-          >
-            <div className="flex items-center gap-2.5">
-              <ShieldCheck className="h-4 w-4 text-emerald-400" />
-              <div>
-                <div className="text-xs font-semibold text-white">Verify Supabase Auth &amp; SMTP</div>
-                <div className="text-[11px] text-zinc-400">GitHub OAuth + Gmail App SMTP</div>
-              </div>
-            </div>
-            <ArrowRight className="h-3.5 w-3.5 text-zinc-500" />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onNavigateTab('settings')}
-            className="flex w-full items-center justify-between rounded border border-white/[0.08] bg-[#09090b] p-3 text-left hover:border-[#e5a952]/40 transition-snappy cursor-pointer"
-          >
-            <div className="flex items-center gap-2.5">
-              <Cpu className="h-4 w-4 text-blue-400" />
-              <div>
-                <div className="text-xs font-semibold text-white">Switch Engine / Tune Weights</div>
-                <div className="text-[11px] text-zinc-400">Local Browser vs. Render Cloud</div>
-              </div>
-            </div>
-            <ArrowRight className="h-3.5 w-3.5 text-zinc-500" />
-          </button>
+                <ArrowRight className="h-3.5 w-3.5 text-zinc-500" />
+              </button>
+            );
+          })}
         </div>
       </div>
     </div>
