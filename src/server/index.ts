@@ -7,6 +7,7 @@ import { MemoryStorageEngine } from '../storage/engine.js';
 import { RKMStore } from '../memory/store.js';
 import { RecallPlanner } from '../recall/planner.js';
 import { SmtpMailerService } from './smtp.js';
+import { createLocalMcpBackend, handleMcpJsonRpc, type JsonRpcRequest } from '../mcp/handler.js';
 
 const PORT = Number(process.env.PORT || 4000);
 const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:5173';
@@ -33,6 +34,7 @@ const engine = new MemoryStorageEngine();
 const store = new RKMStore(engine);
 const planner = new RecallPlanner(store);
 const mailer = new SmtpMailerService();
+const mcpBackend = createLocalMcpBackend(store, planner);
 
 // Seed demo data for HTTP /api/recall
 async function seedDefaultMemory() {
@@ -406,6 +408,38 @@ const server = http.createServer(async (req, res) => {
       const tokenBudget = Number(body.tokenBudget || 1500);
       const result = await planner.recall(tenantId, sessionId, query, tokenBudget);
       return sendJson(res, 200, result);
+    }
+
+    if (req.method === 'GET' && pathname === '/api/facts/history') {
+      const tenantId = String(reqUrl.searchParams.get('tenantId') || 'org_alpha');
+      const subject = String(reqUrl.searchParams.get('subject') || 'Project');
+      const predicate = String(reqUrl.searchParams.get('predicate') || 'budget');
+      const history = await store.getFactHistory(tenantId, subject, predicate);
+      return sendJson(res, 200, { history });
+    }
+
+    if (req.method === 'POST' && pathname === '/api/working') {
+      const body = await readBody(req);
+      const tenantId = String(body.tenantId || 'org_alpha');
+      const sessionId = String(body.sessionId || 'session_dev_01');
+      const key = String(body.key || '');
+      const value = String(body.value || '');
+      if (!key) return sendJson(res, 400, { error: 'key is required.' });
+      await store.setWorkingMemory(tenantId, sessionId, key, value);
+      return sendJson(res, 200, { status: 'ok', key, value });
+    }
+
+    // 10b. Cloud Remote MCP JSON-RPC Endpoint (https://rkm-db.onrender.com/mcp)
+    if (req.method === 'POST' && pathname === '/mcp') {
+      const body = (await readBody(req)) as unknown as JsonRpcRequest;
+      const tenantId = String(req.headers['x-rkmdb-tenant'] || 'org_alpha');
+      const sessionId = String(req.headers['x-rkmdb-session'] || 'session_dev_01');
+      const rpcResp = await handleMcpJsonRpc(body, mcpBackend, { tenantId, sessionId });
+      if (!rpcResp) {
+        res.writeHead(204);
+        return res.end();
+      }
+      return sendJson(res, 200, rpcResp);
     }
 
     // 11. Serve built static frontend in production (Render single-service deployment)
