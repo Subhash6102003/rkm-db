@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { HomePage } from './pages/HomePage';
@@ -12,6 +12,9 @@ import { DashboardPage } from './pages/DashboardPage';
 import { supabase, syncSupabaseSession } from './lib/auth';
 
 export function App() {
+  const location = useLocation();
+  const isDashboard = location.pathname.startsWith('/dashboard');
+
   useEffect(() => {
     void syncSupabaseSession();
     if (!supabase) return;
@@ -40,7 +43,7 @@ export function App() {
           <Route path="*" element={<HomePage />} />
         </Routes>
       </main>
-      <Footer />
+      {!isDashboard && <Footer />}
     </div>
   );
 }

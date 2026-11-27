@@ -1,7 +1,37 @@
-import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Activity, Database, Key, Play, Terminal } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import {
+  Database,
+  HardDrive,
+  LayoutDashboard,
+  Settings,
+  ShieldCheck,
+  Terminal,
+} from 'lucide-react';
+import { RKMStore } from '@rkm/memory/store.js';
+import type { BitemporalFact, EpisodicEvent, WorkingMemoryItem } from '@rkm/types/index.js';
 import { getSavedSession, syncSupabaseSession, type AuthUser } from '../lib/auth';
+import {
+  DEFAULT_STUDIO_SETTINGS,
+  LocalPersistentStorageEngine,
+  seedStudioDemo,
+  type StudioSettings,
+} from '../lib/persistentEngine';
+import { OverviewTab, type ConsoleTabId } from '../components/dashboard/OverviewTab';
+import { DatabaseTab } from '../components/dashboard/DatabaseTab';
+import { AuthTab } from '../components/dashboard/AuthTab';
+import { StorageTab } from '../components/dashboard/StorageTab';
+import { RecallApiTab } from '../components/dashboard/RecallApiTab';
+import { SettingsTab } from '../components/dashboard/SettingsTab';
+
+const SIDEBAR_TABS: Array<{ id: ConsoleTabId; label: string; icon: typeof LayoutDashboard }> = [
+  { id: 'overview', label: 'Project Overview', icon: LayoutDashboard },
+  { id: 'database', label: 'Database', icon: Database },
+  { id: 'auth', label: 'Authentication', icon: ShieldCheck },
+  { id: 'storage', label: 'Storage & Vectors', icon: HardDrive },
+  { id: 'recall', label: 'RECALL & API', icon: Terminal },
+  { id: 'settings', label: 'Settings', icon: Settings },
+];
 
 export function DashboardPage() {
   const navigate = useNavigate();
@@ -9,90 +39,190 @@ export function DashboardPage() {
     getSavedSession()
   );
   const [checking, setChecking] = useState(true);
+  const [activeTab, setActiveTab] = useState<ConsoleTabId>('overview');
+
+  const engineRef = useRef<LocalPersistentStorageEngine | null>(null);
+  const storeRef = useRef<RKMStore | null>(null);
+
+  const [settings, setSettings] = useState<StudioSettings>(DEFAULT_STUDIO_SETTINGS);
+  const settingsRef = useRef<StudioSettings>(DEFAULT_STUDIO_SETTINGS);
+  const [lsn, setLsn] = useState(0);
+  const [allKeys, setAllKeys] = useState<Array<[string, string]>>([]);
+  const [workingItems, setWorkingItems] = useState<WorkingMemoryItem[]>([]);
+  const [episodes, setEpisodes] = useState<EpisodicEvent[]>([]);
+  const [allFacts, setAllFacts] = useState<BitemporalFact[]>([]);
+
+  const apiBaseUrl =
+    (import.meta.env.VITE_API_URL as string | undefined) ||
+    (window.location.hostname === 'localhost' ? 'http://localhost:4000' : '');
+
+  const refreshData = useCallback(async (overrideSettings?: StudioSettings) => {
+    const eng = engineRef.current;
+    const st = storeRef.current;
+    if (!eng || !st) return;
+
+    const cfg = overrideSettings || settingsRef.current;
+    setLsn(await eng.getSequenceWatermark());
+    const keys = await eng.scanPrefix('');
+    setAllKeys(keys);
+
+    setWorkingItems(await st.getWorkingMemory(cfg.tenantId, cfg.sessionId));
+    setEpisodes(await st.getRecentEpisodes(cfg.tenantId, cfg.sessionId, 50));
+
+    const factEntries = await eng.scanPrefix(`fact/${cfg.tenantId}/`);
+    const parsedFacts = factEntries
+      .map(([_, val]) => JSON.parse(val) as BitemporalFact)
+      .sort((a, b) => new Date(b.validFrom).getTime() - new Date(a.validFrom).getTime());
+    setAllFacts(parsedFacts);
+  }, []);
 
   useEffect(() => {
-    void syncSupabaseSession().then((synced) => {
+    void syncSupabaseSession().then(async (synced) => {
       setSession(synced);
       setChecking(false);
       if (!synced) {
         navigate('/login', { replace: true });
+        return;
       }
-    });
-  }, [navigate]);
 
-  if (checking || !session) return null;
+      // Load user settings if saved
+      let activeCfg = DEFAULT_STUDIO_SETTINGS;
+      try {
+        const savedCfg = localStorage.getItem(`rkmdb_settings_${synced.user.id}`);
+        if (savedCfg) {
+          activeCfg = { ...DEFAULT_STUDIO_SETTINGS, ...(JSON.parse(savedCfg) as StudioSettings) };
+          settingsRef.current = activeCfg;
+          setSettings(activeCfg);
+        }
+      } catch {
+        // use defaults
+      }
+
+      const eng = new LocalPersistentStorageEngine(synced.user.id);
+      if (eng.isEmpty()) {
+        await seedStudioDemo(eng, activeCfg.tenantId, activeCfg.sessionId);
+      }
+      engineRef.current = eng;
+      storeRef.current = new RKMStore(eng);
+      await refreshData(activeCfg);
+    });
+  }, [navigate, refreshData]);
+
+  const handleSaveSettings = (next: StudioSettings) => {
+    settingsRef.current = next;
+    setSettings(next);
+    if (session) {
+      localStorage.setItem(`rkmdb_settings_${session.user.id}`, JSON.stringify(next));
+    }
+    void refreshData(next);
+  };
+
+  if (checking || !session || !engineRef.current || !storeRef.current) {
+    return (
+      <div className="min-h-[70vh] flex items-center justify-center font-mono text-xs text-zinc-400">
+        Loading RKMdb Studio...
+      </div>
+    );
+  }
 
   return (
-    <section className="py-14 sm:py-20">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 space-y-8">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/[0.08] pb-6">
+    <div className="min-h-[calc(100vh-3.5rem)] flex flex-col lg:flex-row bg-[#09090b]">
+      {/* Supabase-Style Left Sidebar */}
+      <aside className="lg:w-60 shrink-0 border-b lg:border-b-0 lg:border-r border-white/[0.08] bg-[#0d0e13]">
+        <div className="px-4 py-3.5 border-b border-white/[0.06] flex items-center justify-between">
           <div>
-            <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#e5a952]">
-              Authenticated Workspace
+            <div className="font-mono text-[10px] uppercase tracking-wider text-[#e5a952]">
+              RKMdb Studio
             </div>
-            <h1 className="mt-1.5 text-2xl sm:text-3xl font-bold text-white">
-              Welcome, {session.user.name}
-            </h1>
-            <p className="mt-1 font-mono text-xs text-zinc-400">
-              {session.user.email} · Provider:{' '}
-              <span className="text-zinc-200">{session.user.provider}</span>
-            </p>
+            <div className="text-xs font-semibold text-white truncate max-w-[165px]">
+              {session.user.email}
+            </div>
           </div>
-
-          <div className="flex items-center gap-2.5">
-            <Link
-              to="/pipeline"
-              className="inline-flex items-center gap-1.5 rounded bg-[#e5a952] px-3.5 py-2 text-xs font-semibold text-[#09090b] hover:bg-[#eab86c] transition-snappy"
-            >
-              <Play className="h-3.5 w-3.5 fill-current" />
-              <span>Open Playground</span>
-            </Link>
-            <Link
-              to="/pipeline"
-              className="inline-flex items-center gap-1.5 rounded border border-white/[0.12] bg-[#111114] px-3.5 py-2 text-xs font-medium text-zinc-200 hover:border-white/25 transition-snappy"
-            >
-              <Activity className="h-3.5 w-3.5 text-[#e5a952]" />
-              <span>Live Pipeline</span>
-            </Link>
-          </div>
+          <span className="h-2 w-2 rounded-full bg-emerald-400" title="Workspace Active" />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="rounded-lg border border-white/[0.08] bg-[#111114] p-5">
-            <div className="flex items-center gap-2 font-mono text-xs text-[#e5a952]">
-              <Database className="h-4 w-4" />
-              <span>Active Tenant Namespace</span>
-            </div>
-            <div className="mt-2 font-mono text-lg font-semibold text-white">org_alpha</div>
-            <p className="mt-1 text-xs text-zinc-400">
-              Working context, Episodic WAL, and Bitemporal Facts isolated per tenant.
-            </p>
-          </div>
+        <nav
+          aria-label="Console Sections"
+          className="flex lg:flex-col overflow-x-auto lg:overflow-x-visible gap-1 p-2.5"
+        >
+          {SIDEBAR_TABS.map((tab) => {
+            const Icon = tab.icon;
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`flex items-center gap-2.5 rounded px-3 py-2 text-left text-xs font-medium whitespace-nowrap transition-snappy cursor-pointer ${
+                  active
+                    ? 'bg-[#e5a952]/12 text-[#e5a952] border border-[#e5a952]/30'
+                    : 'text-zinc-400 hover:text-zinc-200 border border-transparent hover:bg-white/[0.03]'
+                }`}
+              >
+                <Icon className="h-4 w-4 shrink-0" />
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+        </nav>
 
-          <div className="rounded-lg border border-white/[0.08] bg-[#111114] p-5">
-            <div className="flex items-center gap-2 font-mono text-xs text-[#e5a952]">
-              <Key className="h-4 w-4" />
-              <span>Session Access Token</span>
-            </div>
-            <div className="mt-2 font-mono text-xs text-zinc-300 truncate bg-[#09090b] p-2 rounded border border-white/[0.06]">
-              {session.token}
-            </div>
-            <p className="mt-2 text-xs text-zinc-400">Valid for authenticated HTTP API calls.</p>
-          </div>
-
-          <div className="rounded-lg border border-white/[0.08] bg-[#111114] p-5">
-            <div className="flex items-center gap-2 font-mono text-xs text-[#e5a952]">
-              <Terminal className="h-4 w-4" />
-              <span>HTTP API Endpoints</span>
-            </div>
-            <pre className="mt-2 font-mono text-[11px] text-zinc-300 bg-[#09090b] p-2 rounded border border-white/[0.06] overflow-x-auto">
-{`POST /api/memory/ingest
-POST /api/recall`}
-            </pre>
-            <p className="mt-2 text-xs text-zinc-400">Hosted on Render + Vercel + Supabase.</p>
-          </div>
+        <div className="hidden lg:block px-4 py-4 mt-4 border-t border-white/[0.06] font-mono text-[10px] text-zinc-500 space-y-1">
+          <div>Provider: {session.user.provider}</div>
+          <div>Tenant: {settings.tenantId}</div>
+          <div>LSN: #{lsn}</div>
         </div>
+      </aside>
+
+      {/* Main Console Viewport */}
+      <div className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-6xl">
+        {activeTab === 'overview' && (
+          <OverviewTab
+            settings={settings}
+            lsn={lsn}
+            totalKeys={allKeys.length}
+            workingItems={workingItems}
+            episodes={episodes}
+            allFacts={allFacts}
+            apiBaseUrl={apiBaseUrl}
+            onNavigateTab={setActiveTab}
+          />
+        )}
+
+        {activeTab === 'database' && (
+          <DatabaseTab
+            engine={engineRef.current}
+            store={storeRef.current}
+            settings={settings}
+            workingItems={workingItems}
+            episodes={episodes}
+            allFacts={allFacts}
+            onRefresh={() => refreshData()}
+          />
+        )}
+
+        {activeTab === 'auth' && (
+          <AuthTab user={session.user} token={session.token} apiBaseUrl={apiBaseUrl} />
+        )}
+
+        {activeTab === 'storage' && (
+          <StorageTab
+            engine={engineRef.current}
+            settings={settings}
+            allKeys={allKeys}
+            episodes={episodes}
+            allFacts={allFacts}
+            onRefresh={() => refreshData()}
+          />
+        )}
+
+        {activeTab === 'recall' && (
+          <RecallApiTab store={storeRef.current} settings={settings} apiBaseUrl={apiBaseUrl} />
+        )}
+
+        {activeTab === 'settings' && (
+          <SettingsTab settings={settings} onSaveSettings={handleSaveSettings} />
+        )}
       </div>
-    </section>
+    </div>
   );
 }
