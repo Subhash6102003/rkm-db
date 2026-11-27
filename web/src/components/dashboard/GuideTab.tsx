@@ -83,7 +83,7 @@ export function GuideTab({ onNavigateTab }: GuideTabProps) {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/[0.08] pb-5">
         <div>
-          <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#e5a952]">
+          <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#5da88a]">
             In-Console Handbook
           </div>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-white">
@@ -102,7 +102,7 @@ export function GuideTab({ onNavigateTab }: GuideTabProps) {
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
             placeholder="Search guide topics..."
-            className="w-full rounded border border-white/[0.12] bg-[#111114] pl-9 pr-3 py-2 font-mono text-xs text-white focus:border-[#e5a952] focus:outline-none"
+            className="w-full rounded border border-white/[0.12] bg-[#0b0d12] pl-9 pr-3 py-2 font-mono text-xs text-white focus:border-[#5da88a] focus:outline-none"
           />
         </div>
       </div>
@@ -111,17 +111,17 @@ export function GuideTab({ onNavigateTab }: GuideTabProps) {
         {visible.map((sec) => (
           <article
             key={sec.id}
-            className="rounded-lg border border-white/[0.08] bg-[#111114] p-5 space-y-3"
+            className="rounded-lg border border-white/[0.08] bg-[#0b0d12] p-5 space-y-3"
           >
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="inline-flex items-center gap-2 text-sm font-semibold text-white">
-                <BookOpen className="h-4 w-4 text-[#e5a952]" />
+                <BookOpen className="h-4 w-4 text-[#5da88a]" />
                 <span>{sec.title}</span>
               </div>
               <button
                 type="button"
                 onClick={() => onNavigateTab(sec.tab)}
-                className="inline-flex items-center gap-1 rounded border border-[#e5a952]/30 bg-[#e5a952]/10 px-2.5 py-1 font-mono text-[11px] text-[#e5a952] hover:bg-[#e5a952]/20 cursor-pointer"
+                className="inline-flex items-center gap-1 rounded border border-[#5da88a]/30 bg-[#5da88a]/10 px-2.5 py-1 font-mono text-[11px] text-[#5da88a] hover:bg-[#5da88a]/20 cursor-pointer"
               >
                 <span>{sec.tabLabel}</span>
                 <ArrowRight className="h-3 w-3" />
@@ -130,14 +130,14 @@ export function GuideTab({ onNavigateTab }: GuideTabProps) {
 
             <p className="text-xs leading-relaxed text-zinc-400">{sec.summary}</p>
 
-            <div className="relative rounded border border-white/[0.06] bg-[#09090b] p-3.5">
+            <div className="relative rounded border border-white/[0.06] bg-[#050507] p-3.5">
               <button
                 type="button"
                 onClick={() => void copyText(sec.id, sec.snippet)}
-                className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded border border-white/[0.1] bg-[#111114] px-2 py-0.5 font-mono text-[10px] text-zinc-300 cursor-pointer"
+                className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded border border-white/[0.1] bg-[#0b0d12] px-2 py-0.5 font-mono text-[10px] text-zinc-300 cursor-pointer"
               >
                 {copiedId === sec.id ? (
-                  <Check className="h-3 w-3 text-emerald-400" />
+                  <Check className="h-3 w-3 text-[#6db89b]" />
                 ) : (
                   <Copy className="h-3 w-3" />
                 )}

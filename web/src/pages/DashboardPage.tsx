@@ -219,7 +219,7 @@ export function DashboardPage() {
 
   if (checking || !session || !engineRef.current || !storeRef.current) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#09090b] font-mono text-xs text-zinc-400">
+      <div className="min-h-screen flex items-center justify-center bg-[#050507] font-mono text-xs text-zinc-400">
         Loading RKMdb Studio...
       </div>
     );
@@ -228,12 +228,12 @@ export function DashboardPage() {
   const outboxCount = allKeys.filter(([k]) => k.startsWith('outbox/')).length;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#09090b] text-[#fafafa]">
+    <div className="min-h-screen flex flex-col bg-[#050507] text-[#f4f6f9]">
       {/* Dedicated Supabase-Style Studio Header (Marketing Links Hidden) */}
-      <header className="sticky top-0 z-50 h-13 border-b border-white/[0.08] bg-[#0d0e13]/95 backdrop-blur-md px-4 flex items-center justify-between gap-2">
+      <header className="sticky top-0 z-50 h-13 border-b border-white/[0.07] bg-[#090b10]/90 backdrop-blur-xl px-4 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
-          <Link to="/" className="flex items-center gap-2 text-sm font-semibold text-white shrink-0">
-            <span className="flex h-6 w-6 items-center justify-center rounded border border-[#e5a952]/40 bg-[#e5a952]/10 text-[#e5a952]">
+          <Link to="/" className="font-display flex items-center gap-2 text-sm font-semibold text-white shrink-0">
+            <span className="flex h-6 w-6 items-center justify-center rounded-md border border-[#c28e48]/40 bg-[#d49b4b]/10 text-[#dfba82]">
               <Database className="h-3.5 w-3.5" />
             </span>
             <span>RKMdb</span>
@@ -243,7 +243,7 @@ export function DashboardPage() {
             aria-label="Switch Project"
             value={activeProject.id}
             onChange={(e) => void handleSwitchProject(e.target.value)}
-            className="rounded border border-white/[0.1] bg-[#111114] px-2 py-1 font-mono text-xs text-zinc-200 focus:border-[#e5a952] focus:outline-none max-w-[180px]"
+            className="rounded-md border border-white/[0.1] bg-[#0b0d12] px-2 py-1 font-mono text-xs text-zinc-200 focus:border-[#599ca4] focus:outline-none max-w-[180px]"
           >
             {projects.map((p) => (
               <option key={p.id} value={p.id}>
@@ -252,10 +252,10 @@ export function DashboardPage() {
             ))}
           </select>
           <span
-            className={`hidden sm:inline-block rounded border px-2 py-0.5 font-mono text-[10px] ${
+            className={`hidden sm:inline-block rounded-md border px-2 py-0.5 font-mono text-[10px] ${
               activeProject.isDemo
-                ? 'border-[#e5a952]/30 bg-[#e5a952]/10 text-[#e5a952]'
-                : 'border-blue-500/30 bg-blue-500/10 text-blue-300'
+                ? 'border-[#c28e48]/35 bg-[#d49b4b]/12 text-[#dfba82]'
+                : 'border-[#6794be]/30 bg-[#6794be]/10 text-[#92b5d6]'
             }`}
           >
             {activeProject.isDemo ? 'Demo Showcase' : 'Local Only (Not on Cloud)'}
@@ -266,13 +266,13 @@ export function DashboardPage() {
           <button
             type="button"
             onClick={() => setActiveTab('guide')}
-            className={`inline-flex items-center gap-1.5 rounded border px-2.5 py-1 font-mono text-[11px] transition-snappy cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-mono text-[11px] transition-snappy cursor-pointer ${
               activeTab === 'guide'
-                ? 'border-[#e5a952] bg-[#e5a952]/15 text-[#e5a952]'
-                : 'border-white/[0.12] bg-[#111114] text-zinc-300 hover:text-white'
+                ? 'border-[#8b7bb8] bg-[#8b7bb8]/15 text-[#b4a7d8]'
+                : 'border-white/[0.12] bg-[#0b0d12] text-zinc-300 hover:border-[#8b7bb8]/40 hover:text-white'
             }`}
           >
-            <HelpCircle className="h-3.5 w-3.5 text-[#e5a952]" />
+            <HelpCircle className="h-3.5 w-3.5 text-[#a99bd0]" />
             <span className="hidden sm:inline">Guide</span>
           </button>
 
@@ -286,7 +286,7 @@ export function DashboardPage() {
               clearSession();
               navigate('/');
             }}
-            className="inline-flex items-center gap-1.5 rounded border border-white/[0.12] bg-[#111114] px-2.5 py-1 font-mono text-[11px] text-zinc-300 hover:text-white hover:border-white/25 transition-snappy cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.12] bg-[#0b0d12] px-2.5 py-1 font-mono text-[11px] text-zinc-300 hover:text-white hover:border-[#b86560]/40 transition-snappy cursor-pointer"
           >
             <LogOut className="h-3 w-3" />
             <span>Sign out</span>
@@ -295,38 +295,46 @@ export function DashboardPage() {
       </header>
 
       <div className="flex-1 flex flex-col lg:flex-row">
-        {/* Supabase-Style Grouped Sidebar */}
-        <aside className="lg:w-60 shrink-0 border-b lg:border-b-0 lg:border-r border-white/[0.08] bg-[#0d0e13]">
+        {/* Supabase-Style Grouped Color-Coded Sidebar */}
+        <aside className="lg:w-60 shrink-0 border-b lg:border-b-0 lg:border-r border-white/[0.07] bg-[#090b10]">
           <nav
             aria-label="Console Sections"
             className="flex lg:flex-col overflow-x-auto lg:overflow-x-visible gap-3 p-3"
           >
-            {SIDEBAR_GROUPS.map((group) => (
-              <div key={group.group} className="flex lg:flex-col gap-1 shrink-0">
-                <div className="hidden lg:block px-2.5 pt-2 pb-1 font-mono text-[10px] uppercase tracking-wider text-zinc-500">
-                  {group.group}
+            {SIDEBAR_GROUPS.map((group) => {
+              const activeGroupClass =
+                group.group === 'Core'
+                  ? 'bg-[#599ca4]/12 text-[#8dc2c9] border border-[#599ca4]/35'
+                  : group.group === 'Runtime'
+                  ? 'bg-[#d49b4b]/12 text-[#dfba82] border border-[#c28e48]/35'
+                  : 'bg-[#8b7bb8]/12 text-[#b4a7d8] border border-[#8b7bb8]/35';
+              return (
+                <div key={group.group} className="flex lg:flex-col gap-1 shrink-0">
+                  <div className="hidden lg:block px-2.5 pt-2 pb-1 font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+                    {group.group}
+                  </div>
+                  {group.items.map((tab) => {
+                    const Icon = tab.icon;
+                    const active = activeTab === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setActiveTab(tab.id)}
+                        className={`flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left text-xs font-medium whitespace-nowrap transition-snappy cursor-pointer ${
+                          active
+                            ? activeGroupClass
+                            : 'text-zinc-400 hover:text-zinc-200 border border-transparent hover:bg-white/[0.03]'
+                        }`}
+                      >
+                        <Icon className="h-3.5 w-3.5 shrink-0" />
+                        <span>{tab.label}</span>
+                      </button>
+                    );
+                  })}
                 </div>
-                {group.items.map((tab) => {
-                  const Icon = tab.icon;
-                  const active = activeTab === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() => setActiveTab(tab.id)}
-                      className={`flex items-center gap-2.5 rounded px-2.5 py-1.5 text-left text-xs font-medium whitespace-nowrap transition-snappy cursor-pointer ${
-                        active
-                          ? 'bg-[#e5a952]/12 text-[#e5a952] border border-[#e5a952]/30'
-                          : 'text-zinc-400 hover:text-zinc-200 border border-transparent hover:bg-white/[0.03]'
-                      }`}
-                    >
-                      <Icon className="h-3.5 w-3.5 shrink-0" />
-                      <span>{tab.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            ))}
+              );
+            })}
           </nav>
         </aside>
 

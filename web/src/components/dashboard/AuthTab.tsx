@@ -43,7 +43,7 @@ export function AuthTab({ user, token, apiBaseUrl }: AuthTabProps) {
   return (
     <div className="space-y-6">
       <div className="border-b border-white/[0.08] pb-5">
-        <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#e5a952]">
+        <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#9687c2]">
           Identity &amp; Access
         </div>
         <h1 className="mt-1 text-2xl font-bold tracking-tight text-white">
@@ -55,8 +55,8 @@ export function AuthTab({ user, token, apiBaseUrl }: AuthTabProps) {
       </div>
 
       {/* Signed-in User Table */}
-      <div className="overflow-x-auto rounded-lg border border-white/[0.08] bg-[#111114]">
-        <div className="border-b border-white/[0.08] bg-[#0c0c0f] px-4 py-3 font-mono text-[11px] uppercase tracking-wider text-zinc-400">
+      <div className="overflow-x-auto rounded-lg border border-white/[0.08] bg-[#0b0d12]">
+        <div className="border-b border-white/[0.08] bg-[#080a0f] px-4 py-3 font-mono text-[11px] uppercase tracking-wider text-zinc-400">
           Active Authenticated Identity
         </div>
         <table className="w-full text-left text-xs">
@@ -74,7 +74,7 @@ export function AuthTab({ user, token, apiBaseUrl }: AuthTabProps) {
               <td className="px-4 py-3 text-white font-semibold">{user.name}</td>
               <td className="px-4 py-3 text-zinc-200">{user.email}</td>
               <td className="px-4 py-3">
-                <span className="inline-flex items-center gap-1 rounded bg-[#e5a952]/15 px-2 py-0.5 text-[10px] font-semibold text-[#e5a952] uppercase">
+                <span className="inline-flex items-center gap-1 rounded bg-[#9687c2]/15 px-2 py-0.5 text-[10px] font-semibold text-[#9687c2] uppercase">
                   {user.provider}
                 </span>
               </td>
@@ -85,36 +85,36 @@ export function AuthTab({ user, token, apiBaseUrl }: AuthTabProps) {
 
       {/* Providers Grid */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="rounded-lg border border-white/[0.08] bg-[#111114] p-4 space-y-2">
+        <div className="rounded-lg border border-white/[0.08] bg-[#0b0d12] p-4 space-y-2">
           <div className="flex items-center justify-between">
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-white">
               <Github className="h-4 w-4 text-white" /> GitHub OAuth
             </span>
-            <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+            <CheckCircle2 className="h-4 w-4 text-[#6db89b]" />
           </div>
           <p className="text-[11px] text-zinc-400">
             Configured via Supabase OAuth callback (`ujwbhicwzadiwxaeiisr.supabase.co`).
           </p>
         </div>
 
-        <div className="rounded-lg border border-white/[0.08] bg-[#111114] p-4 space-y-2">
+        <div className="rounded-lg border border-white/[0.08] bg-[#0b0d12] p-4 space-y-2">
           <div className="flex items-center justify-between">
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-white">
-              <Mail className="h-4 w-4 text-[#e5a952]" /> Gmail Custom SMTP
+              <Mail className="h-4 w-4 text-[#9687c2]" /> Gmail Custom SMTP
             </span>
-            <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+            <CheckCircle2 className="h-4 w-4 text-[#6db89b]" />
           </div>
           <p className="text-[11px] text-zinc-400">
             Delivers 6-digit login OTPs &amp; confirmation emails via `smtp.gmail.com:465`.
           </p>
         </div>
 
-        <div className="rounded-lg border border-white/[0.08] bg-[#111114] p-4 space-y-2">
+        <div className="rounded-lg border border-white/[0.08] bg-[#0b0d12] p-4 space-y-2">
           <div className="flex items-center justify-between">
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-white">
               <KeyRound className="h-4 w-4 text-blue-400" /> Email + Password
             </span>
-            <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+            <CheckCircle2 className="h-4 w-4 text-[#6db89b]" />
           </div>
           <p className="text-[11px] text-zinc-400">
             Standard password auth backed by Supabase / scrypt + HMAC-SHA256.
@@ -124,16 +124,16 @@ export function AuthTab({ user, token, apiBaseUrl }: AuthTabProps) {
 
       {/* Session JWT + Live Render Probe */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="rounded-lg border border-white/[0.08] bg-[#111114] p-4 space-y-3">
+        <div className="rounded-lg border border-white/[0.08] bg-[#0b0d12] p-4 space-y-3">
           <div className="flex items-center justify-between">
             <span className="inline-flex items-center gap-1.5 font-mono text-xs text-white">
-              <ShieldCheck className="h-4 w-4 text-[#e5a952]" /> Session JWT
+              <ShieldCheck className="h-4 w-4 text-[#9687c2]" /> Session JWT
             </span>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setShowToken((s) => !s)}
-                className="inline-flex items-center gap-1 rounded border border-white/[0.1] bg-[#09090b] px-2 py-1 font-mono text-[10px] text-zinc-300 cursor-pointer"
+                className="inline-flex items-center gap-1 rounded border border-white/[0.1] bg-[#050507] px-2 py-1 font-mono text-[10px] text-zinc-300 cursor-pointer"
               >
                 {showToken ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
                 <span>{showToken ? 'Hide' : 'Reveal'}</span>
@@ -141,32 +141,32 @@ export function AuthTab({ user, token, apiBaseUrl }: AuthTabProps) {
               <button
                 type="button"
                 onClick={() => void handleCopyToken()}
-                className="inline-flex items-center gap-1 rounded border border-white/[0.1] bg-[#09090b] px-2 py-1 font-mono text-[10px] text-zinc-300 cursor-pointer"
+                className="inline-flex items-center gap-1 rounded border border-white/[0.1] bg-[#050507] px-2 py-1 font-mono text-[10px] text-zinc-300 cursor-pointer"
               >
                 <Copy className="h-3 w-3" />
                 <span>{copied ? 'Copied' : 'Copy'}</span>
               </button>
             </div>
           </div>
-          <div className="rounded border border-white/[0.06] bg-[#09090b] p-3 font-mono text-[11px] text-zinc-400 break-all max-h-28 overflow-y-auto">
+          <div className="rounded border border-white/[0.06] bg-[#050507] p-3 font-mono text-[11px] text-zinc-400 break-all max-h-28 overflow-y-auto">
             {showToken ? token : `${token.slice(0, 24)}••••••••••••••••••••••••••`}
           </div>
         </div>
 
-        <div className="rounded-lg border border-white/[0.08] bg-[#111114] p-4 space-y-3">
+        <div className="rounded-lg border border-white/[0.08] bg-[#0b0d12] p-4 space-y-3">
           <div className="flex items-center justify-between">
             <span className="font-mono text-xs text-white">Render Backend &amp; SMTP Check</span>
             <button
               type="button"
               onClick={() => void runLiveDiagnostics()}
               disabled={diagLoading}
-              className="inline-flex items-center gap-1.5 rounded bg-[#e5a952] px-2.5 py-1 font-mono text-[11px] font-semibold text-[#09090b] hover:bg-[#eab86c] transition-snappy cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded bg-[#9687c2] px-2.5 py-1 font-mono text-[11px] font-semibold text-[#050507] hover:bg-[#b4a7d8] transition-snappy cursor-pointer"
             >
               <RefreshCw className={`h-3 w-3 ${diagLoading ? 'animate-spin' : ''}`} />
               <span>Run Live Probe</span>
             </button>
           </div>
-          <pre className="rounded border border-white/[0.06] bg-[#09090b] p-3 font-mono text-[11px] text-zinc-300 overflow-x-auto min-h-[76px]">
+          <pre className="rounded border border-white/[0.06] bg-[#050507] p-3 font-mono text-[11px] text-zinc-300 overflow-x-auto min-h-[76px]">
             {diagResult || 'Click "Run Live Probe" to query GET /api/health on Render.'}
           </pre>
         </div>

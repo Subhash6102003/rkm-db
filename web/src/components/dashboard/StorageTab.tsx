@@ -149,26 +149,28 @@ export function StorageTab({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/[0.08] pb-5">
         <div>
-          <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#e5a952]">
+          <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#939ed1]">
             Storage &amp; Vector Isolation
           </div>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-white">
+          <h1 className="font-display mt-1 text-2xl font-bold tracking-tight text-white">
             Keyspace &amp; Model Vector Space
           </h1>
           <p className="mt-1 text-xs text-zinc-400">
-            Browse physical prefixes (`kv/`, `ev/`, `fact/`, `outbox/`) and inspect locally
-            generated 384-d embeddings.
+            Browse physical prefixes (<span className="text-[#72b6c0]">`kv/`</span>,{' '}
+            <span className="text-[#7ea8cf]">`ev/`</span>,{' '}
+            <span className="text-[#a99bd0]">`fact/`</span>,{' '}
+            <span className="text-[#d49b4b]">`outbox/`</span>) and inspect locally generated 384-d embeddings.
           </p>
         </div>
 
-        <div className="flex items-center gap-1 rounded border border-white/[0.08] bg-[#111114] p-1 self-start">
+        <div className="flex items-center gap-1 rounded-lg border border-white/[0.08] bg-[#0b0d12] p-1 self-start">
           <button
             type="button"
             onClick={() => setSubTab('vectors')}
-            className={`inline-flex items-center gap-1.5 rounded px-3 py-1.5 font-mono text-[11px] transition-snappy cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 font-mono text-[11px] border transition-snappy cursor-pointer ${
               subTab === 'vectors'
-                ? 'bg-[#e5a952]/15 text-[#e5a952] font-semibold'
-                : 'text-zinc-400 hover:text-white'
+                ? 'bg-[#7a87bf]/15 text-[#a0abd8] border-[#7a87bf]/35 font-semibold'
+                : 'text-zinc-400 hover:text-white border-transparent'
             }`}
           >
             <Sparkles className="h-3.5 w-3.5" />
@@ -177,10 +179,10 @@ export function StorageTab({
           <button
             type="button"
             onClick={() => setSubTab('keyspace')}
-            className={`inline-flex items-center gap-1.5 rounded px-3 py-1.5 font-mono text-[11px] transition-snappy cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 font-mono text-[11px] border transition-snappy cursor-pointer ${
               subTab === 'keyspace'
-                ? 'bg-[#e5a952]/15 text-[#e5a952] font-semibold'
-                : 'text-zinc-400 hover:text-white'
+                ? 'bg-[#599ca4]/15 text-[#8dc2c9] border-[#599ca4]/35 font-semibold'
+                : 'text-zinc-400 hover:text-white border-transparent'
             }`}
           >
             <HardDrive className="h-3.5 w-3.5" />
@@ -190,7 +192,7 @@ export function StorageTab({
       </div>
 
       {notice && (
-        <div className="rounded border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2 font-mono text-xs text-emerald-300">
+        <div className="rounded border border-[#5da88a]/30 bg-[#5da88a]/10 px-3.5 py-2 font-mono text-xs text-[#8bc9af]">
           {notice}
         </div>
       )}
@@ -206,14 +208,14 @@ export function StorageTab({
       {subTab === 'vectors' && (
         <div className="space-y-5">
           {/* Vector Space Header Metadata */}
-          <div className="rounded-lg border border-white/[0.08] bg-[#111114] p-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 font-mono text-xs">
+          <div className="rounded-lg border border-white/[0.08] bg-[#0b0d12] p-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 font-mono text-xs">
             <div>
               <div className="text-[10px] text-zinc-500 uppercase">Space ID</div>
               <div className="mt-0.5 text-white font-semibold">{DEFAULT_VECTOR_HEADER.spaceId}</div>
             </div>
             <div>
               <div className="text-[10px] text-zinc-500 uppercase">Model ID</div>
-              <div className="mt-0.5 text-[#e5a952] font-semibold">{DEFAULT_VECTOR_HEADER.modelId}</div>
+              <div className="mt-0.5 text-[#a0abd8] font-semibold">{DEFAULT_VECTOR_HEADER.modelId}</div>
             </div>
             <div>
               <div className="text-[10px] text-zinc-500 uppercase">Dimensions</div>
@@ -225,7 +227,7 @@ export function StorageTab({
             </div>
             <div>
               <div className="text-[10px] text-zinc-500 uppercase">Quantization</div>
-              <div className="mt-0.5 text-emerald-400 font-semibold">
+              <div className="mt-0.5 text-[#6db89b] font-semibold">
                 {DEFAULT_VECTOR_HEADER.quantization} (4x RAM saved)
               </div>
             </div>
@@ -236,7 +238,7 @@ export function StorageTab({
           </div>
 
           {/* Live Semantic Search Bar */}
-          <div className="rounded-lg border border-white/[0.08] bg-[#111114] p-4 space-y-3">
+          <div className="rounded-lg border border-white/[0.08] bg-[#0b0d12] p-4 space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center gap-3">
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-zinc-500" />
@@ -245,7 +247,7 @@ export function StorageTab({
                   value={vectorQuery}
                   onChange={(e) => setVectorQuery(e.target.value)}
                   placeholder="Type a search term to rank local 384-d embeddings by cosine similarity..."
-                  className="w-full rounded border border-white/[0.12] bg-[#09090b] pl-9 pr-3 py-2 font-mono text-xs text-white focus:border-[#e5a952] focus:outline-none"
+                  className="w-full rounded border border-white/[0.12] bg-[#050507] pl-9 pr-3 py-2 font-mono text-xs text-white focus:border-[#7a87bf] focus:outline-none"
                 />
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -254,7 +256,7 @@ export function StorageTab({
                     key={term}
                     type="button"
                     onClick={() => setVectorQuery(term)}
-                    className="rounded border border-white/[0.08] bg-[#09090b] px-2.5 py-1 font-mono text-[10px] text-zinc-300 hover:border-[#e5a952]/40 hover:text-[#e5a952] transition-snappy cursor-pointer"
+                    className="rounded border border-white/[0.08] bg-[#050507] px-2.5 py-1 font-mono text-[10px] text-zinc-300 hover:border-[#7a87bf]/50 hover:text-[#a0abd8] transition-snappy cursor-pointer"
                   >
                     {term}
                   </button>
@@ -269,9 +271,9 @@ export function StorageTab({
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
             {/* Vector Match Table */}
-            <div className="lg:col-span-8 overflow-x-auto rounded-lg border border-white/[0.08] bg-[#111114]">
+            <div className="lg:col-span-8 overflow-x-auto rounded-lg border border-white/[0.08] bg-[#0b0d12]">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-white/[0.08] bg-[#0c0c0f] font-mono text-[10px] uppercase text-zinc-400">
+                <thead className="border-b border-white/[0.08] bg-[#080a0f] font-mono text-[10px] uppercase text-zinc-400">
                   <tr>
                     <th className="px-3.5 py-2.5">Cosine</th>
                     <th className="px-3.5 py-2.5">Tier</th>
@@ -288,16 +290,16 @@ export function StorageTab({
                         key={item.id}
                         onClick={() => setSelectedVectorId(item.id)}
                         className={`cursor-pointer transition-snappy ${
-                          isSelected ? 'bg-[#e5a952]/10' : 'hover:bg-white/[0.02]'
+                          isSelected ? 'bg-[#7a87bf]/12' : 'hover:bg-white/[0.02]'
                         }`}
                       >
                         <td className="px-3.5 py-2.5 tabular-nums">
-                          <span className="text-[#e5a952] font-semibold">
+                          <span className="text-[#a0abd8] font-semibold">
                             {item.similarity.toFixed(3)}
                           </span>
                           <div className="mt-1 h-1 w-14 rounded-full bg-zinc-800 overflow-hidden">
                             <div
-                              className="h-full bg-[#e5a952]"
+                              className="h-full bg-[#7a87bf]"
                               style={{ width: `${simPct}%` }}
                             />
                           </div>
@@ -320,25 +322,25 @@ export function StorageTab({
             </div>
 
             {/* Selected Vector Dimension Inspector */}
-            <div className="lg:col-span-4 rounded-lg border border-white/[0.08] bg-[#111114] p-4 space-y-3">
+            <div className="lg:col-span-4 rounded-lg border border-white/[0.08] bg-[#0b0d12] p-4 space-y-3">
               <div className="flex items-center gap-2 font-mono text-xs text-white">
-                <Cpu className="h-4 w-4 text-[#e5a952]" />
+                <Cpu className="h-4 w-4 text-[#939ed1]" />
                 <span>384-d Vector Inspector</span>
               </div>
               {inspectedVector ? (
                 <div className="space-y-3 font-mono text-xs">
-                  <div className="rounded border border-white/[0.06] bg-[#09090b] p-2.5 text-[11px] text-zinc-300">
+                  <div className="rounded border border-white/[0.06] bg-[#050507] p-2.5 text-[11px] text-zinc-300">
                     {inspectedVector.text}
                   </div>
                   <div className="flex justify-between text-[11px] text-zinc-400 tabular-nums">
                     <span>Status: {inspectedVector.status}</span>
-                    <span className="text-emerald-400">L2 Norm: 1.0000</span>
+                    <span className="text-[#6db89b]">L2 Norm: 1.0000</span>
                   </div>
                   <div>
                     <div className="text-[10px] uppercase text-zinc-500 mb-1.5">
                       First 24 Quantized Dimensions (of 384)
                     </div>
-                    <div className="grid grid-cols-4 gap-1 rounded border border-white/[0.06] bg-[#09090b] p-2 text-[10px] tabular-nums">
+                    <div className="grid grid-cols-4 gap-1 rounded border border-white/[0.06] bg-[#050507] p-2 text-[10px] tabular-nums">
                       {inspectedVector.vector.slice(0, 24).map((val, i) => (
                         <div key={i} className="text-zinc-300">
                           <span className="text-zinc-600">{i}:</span> {val.toFixed(3)}
@@ -360,26 +362,26 @@ export function StorageTab({
          ========================================== */}
       {subTab === 'keyspace' && (
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/[0.08] bg-[#111114] p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/[0.08] bg-[#0b0d12] p-4">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-zinc-500">
                 <Layers className="h-3.5 w-3.5" /> Filter:
               </span>
               {[
-                { label: 'All Keys', val: '' },
-                { label: 'kv/ Working', val: 'kv/' },
-                { label: 'ev/ Episodic', val: 'ev/' },
-                { label: 'fact/ Bitemporal', val: 'fact/' },
-                { label: 'outbox/ Queue', val: 'outbox/' },
+                { label: 'All Keys', val: '', activeCls: 'border-white/40 bg-white/10 text-white' },
+                { label: 'kv/ Working', val: 'kv/', activeCls: 'border-[#599ca4]/50 bg-[#599ca4]/15 text-[#8dc2c9]' },
+                { label: 'ev/ Episodic', val: 'ev/', activeCls: 'border-[#6794be]/50 bg-[#6794be]/15 text-[#92b5d6]' },
+                { label: 'fact/ Bitemporal', val: 'fact/', activeCls: 'border-[#8b7bb8]/50 bg-[#8b7bb8]/15 text-[#b4a7d8]' },
+                { label: 'outbox/ Queue', val: 'outbox/', activeCls: 'border-[#c28e48]/50 bg-[#d49b4b]/15 text-[#dfba82]' },
               ].map((f) => (
                 <button
                   key={f.label}
                   type="button"
                   onClick={() => setPrefix(f.val)}
-                  className={`rounded border px-2.5 py-1 font-mono text-[11px] transition-snappy cursor-pointer ${
+                  className={`rounded-md border px-2.5 py-1 font-mono text-[11px] transition-snappy cursor-pointer ${
                     prefix === f.val
-                      ? 'border-[#e5a952]/40 bg-[#e5a952]/10 text-[#e5a952]'
-                      : 'border-white/[0.08] bg-[#09090b] text-zinc-400 hover:text-white'
+                      ? f.activeCls
+                      : 'border-white/[0.08] bg-[#050507] text-zinc-400 hover:text-white'
                   }`}
                 >
                   {f.label}
@@ -394,14 +396,14 @@ export function StorageTab({
               <button
                 type="button"
                 onClick={handleExport}
-                className="inline-flex items-center gap-1 rounded border border-white/[0.12] bg-[#09090b] px-2.5 py-1 text-zinc-300 hover:text-white cursor-pointer"
+                className="inline-flex items-center gap-1 rounded border border-white/[0.12] bg-[#050507] px-2.5 py-1 text-zinc-300 hover:text-white cursor-pointer"
               >
                 <Download className="h-3 w-3" /> Export JSON
               </button>
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center gap-1 rounded border border-white/[0.12] bg-[#09090b] px-2.5 py-1 text-zinc-300 hover:text-white cursor-pointer"
+                className="inline-flex items-center gap-1 rounded border border-white/[0.12] bg-[#050507] px-2.5 py-1 text-zinc-300 hover:text-white cursor-pointer"
               >
                 <Upload className="h-3 w-3" /> Import
               </button>
@@ -415,7 +417,7 @@ export function StorageTab({
               <button
                 type="button"
                 onClick={() => void handleResetDemo()}
-                className="inline-flex items-center gap-1 rounded border border-[#e5a952]/30 bg-[#e5a952]/10 px-2.5 py-1 text-[#e5a952] cursor-pointer"
+                className="inline-flex items-center gap-1 rounded border border-[#c28e48]/30 bg-[#d49b4b]/10 px-2.5 py-1 text-[#dfba82] cursor-pointer"
               >
                 <RotateCcw className="h-3 w-3" /> Reset Demo
               </button>
@@ -429,18 +431,31 @@ export function StorageTab({
             </div>
           </div>
 
-          <div className="max-h-96 overflow-y-auto rounded-lg border border-white/[0.08] bg-[#09090b] divide-y divide-white/[0.06]">
+          <div className="max-h-96 overflow-y-auto rounded-lg border border-white/[0.08] bg-[#050507] divide-y divide-white/[0.06]">
             {filteredKeys.length === 0 ? (
               <div className="p-6 text-center font-mono text-xs text-zinc-500">
                 No keys found for prefix &ldquo;{prefix || '*'}&rdquo;. Click Reset Demo to seed sample data.
               </div>
             ) : (
-              filteredKeys.map(([k, v]) => (
-                <div key={k} className="p-3 font-mono text-[11px]">
-                  <div className="text-[#e5a952] break-all">{k}</div>
-                  <div className="mt-1 text-zinc-400 break-all">{v}</div>
-                </div>
-              ))
+              filteredKeys.map(([k, v]) => {
+                const keyColor = k.startsWith('kv/')
+                  ? 'text-[#72b6c0]'
+                  : k.startsWith('ev/')
+                  ? 'text-[#7ea8cf]'
+                  : k.startsWith('fact/') || k.startsWith('edge/')
+                  ? 'text-[#a99bd0]'
+                  : k.startsWith('vec/')
+                  ? 'text-[#939ed1]'
+                  : k.startsWith('outbox/')
+                  ? 'text-[#d49b4b]'
+                  : 'text-[#6db89b]';
+                return (
+                  <div key={k} className="p-3 font-mono text-[11px]">
+                    <div className={`${keyColor} break-all`}>{k}</div>
+                    <div className="mt-1 text-zinc-400 break-all">{v}</div>
+                  </div>
+                );
+              })
             )}
           </div>
         </div>

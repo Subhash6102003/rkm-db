@@ -116,7 +116,7 @@ println!("{}", res.raw_prompt);`,
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/[0.08] pb-5">
         <div>
-          <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#e5a952]">
+          <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#c28e48]">
             Query &amp; SDK Studio
           </div>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-white">
@@ -127,13 +127,13 @@ println!("{}", res.raw_prompt);`,
           </p>
         </div>
 
-        <div className="flex items-center gap-1 rounded border border-white/[0.08] bg-[#111114] p-1 self-start">
+        <div className="flex items-center gap-1 rounded border border-white/[0.08] bg-[#0b0d12] p-1 self-start">
           <button
             type="button"
             onClick={() => setTarget('local')}
             className={`rounded px-3 py-1 font-mono text-[11px] transition-snappy cursor-pointer ${
               target === 'local'
-                ? 'bg-[#e5a952]/15 text-[#e5a952] font-semibold'
+                ? 'bg-[#c28e48]/15 text-[#c28e48] font-semibold'
                 : 'text-zinc-400 hover:text-white'
             }`}
           >
@@ -144,7 +144,7 @@ println!("{}", res.raw_prompt);`,
             onClick={() => setTarget('render')}
             className={`rounded px-3 py-1 font-mono text-[11px] transition-snappy cursor-pointer ${
               target === 'render'
-                ? 'bg-[#e5a952]/15 text-[#e5a952] font-semibold'
+                ? 'bg-[#c28e48]/15 text-[#c28e48] font-semibold'
                 : 'text-zinc-400 hover:text-white'
             }`}
           >
@@ -156,19 +156,19 @@ println!("{}", res.raw_prompt);`,
       {/* Query Runner */}
       <form
         onSubmit={(e) => void handleRun(e)}
-        className="rounded-lg border border-white/[0.08] bg-[#111114] p-4 space-y-4"
+        className="rounded-lg border border-white/[0.08] bg-[#0b0d12] p-4 space-y-4"
       >
         <div className="flex flex-col sm:flex-row gap-3">
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="flex-1 rounded border border-white/[0.12] bg-[#09090b] px-3 py-2 font-mono text-xs text-white focus:border-[#e5a952] focus:outline-none"
+            className="flex-1 rounded border border-white/[0.12] bg-[#050507] px-3 py-2 font-mono text-xs text-white focus:border-[#c28e48] focus:outline-none"
           />
           <button
             type="submit"
             disabled={running}
-            className="inline-flex items-center justify-center gap-2 rounded bg-[#e5a952] px-4 py-2 font-mono text-xs font-semibold text-[#09090b] hover:bg-[#eab86c] transition-snappy cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 rounded bg-[#c28e48] px-4 py-2 font-mono text-xs font-semibold text-[#050507] hover:bg-[#d49b4b] transition-snappy cursor-pointer"
           >
             <Play className="h-3.5 w-3.5 fill-current" />
             <span>{running ? 'Executing...' : 'Execute RECALL'}</span>
@@ -186,7 +186,7 @@ println!("{}", res.raw_prompt);`,
                 key={q}
                 type="button"
                 onClick={() => setQuery(q)}
-                className="rounded border border-white/[0.08] bg-[#09090b] px-2.5 py-1 text-zinc-300 hover:border-[#e5a952]/40 cursor-pointer"
+                className="rounded border border-white/[0.08] bg-[#050507] px-2.5 py-1 text-zinc-300 hover:border-[#c28e48]/40 cursor-pointer"
               >
                 {q}
               </button>
@@ -202,7 +202,7 @@ println!("{}", res.raw_prompt);`,
               step={100}
               value={budget}
               onChange={(e) => setBudget(Number(e.target.value))}
-              className="w-28 accent-[#e5a952] cursor-pointer"
+              className="w-28 accent-[#c28e48] cursor-pointer"
             />
           </label>
         </div>
@@ -216,33 +216,33 @@ println!("{}", res.raw_prompt);`,
 
       {result && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <div className="lg:col-span-4 rounded-lg border border-white/[0.08] bg-[#111114] p-4 space-y-3 font-mono text-xs">
+          <div className="lg:col-span-4 rounded-lg border border-white/[0.08] bg-[#0b0d12] p-4 space-y-3 font-mono text-xs">
             <div className="flex justify-between">
               <span className="text-zinc-400">Target</span>
               <span className="text-white uppercase">{target}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-zinc-400">Latency</span>
-              <span className="text-emerald-400 tabular-nums">{latency.toFixed(2)} ms</span>
+              <span className="text-[#6db89b] tabular-nums">{latency.toFixed(2)} ms</span>
             </div>
             <div className="flex justify-between">
               <span className="text-zinc-400">Intent</span>
-              <span className="text-[#e5a952] uppercase">{result.intent}</span>
+              <span className="text-[#c28e48] uppercase">{result.intent}</span>
             </div>
             <div className="pt-2 border-t border-white/[0.06] tabular-nums">
               <div className="flex justify-between mb-1">
                 <span>
                   {result.tokensUsed} / {result.tokenBudget} tok
                 </span>
-                <span className="text-[#e5a952]">{(100 - usedPct).toFixed(1)}% saved</span>
+                <span className="text-[#c28e48]">{(100 - usedPct).toFixed(1)}% saved</span>
               </div>
               <div className="h-1.5 w-full rounded-full bg-zinc-800 overflow-hidden">
-                <div className="h-full bg-[#e5a952]" style={{ width: `${usedPct}%` }} />
+                <div className="h-full bg-[#c28e48]" style={{ width: `${usedPct}%` }} />
               </div>
             </div>
           </div>
 
-          <div className="lg:col-span-8 rounded-lg border border-white/[0.08] bg-[#09090b] p-4">
+          <div className="lg:col-span-8 rounded-lg border border-white/[0.08] bg-[#050507] p-4">
             <div className="font-mono text-[10px] uppercase text-zinc-500 mb-2">
               Assembled Prompt Output
             </div>
@@ -254,20 +254,20 @@ println!("{}", res.raw_prompt);`,
       )}
 
       {/* Ready-to-use Code Snippets */}
-      <div className="rounded-lg border border-white/[0.08] bg-[#111114] p-4 space-y-3">
+      <div className="rounded-lg border border-white/[0.08] bg-[#0b0d12] p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="inline-flex items-center gap-2 font-mono text-xs text-white">
-            <Terminal className="h-4 w-4 text-[#e5a952]" />
+            <Terminal className="h-4 w-4 text-[#c28e48]" />
             <span>Pre-Configured Client Snippets</span>
           </div>
-          <div className="flex items-center gap-1 rounded border border-white/[0.08] bg-[#09090b] p-1">
+          <div className="flex items-center gap-1 rounded border border-white/[0.08] bg-[#050507] p-1">
             {(['curl', 'ts', 'python', 'rust'] as const).map((k) => (
               <button
                 key={k}
                 type="button"
                 onClick={() => setLang(k)}
                 className={`rounded px-2.5 py-1 font-mono text-[10px] uppercase cursor-pointer ${
-                  lang === k ? 'bg-[#e5a952]/15 text-[#e5a952]' : 'text-zinc-400 hover:text-white'
+                  lang === k ? 'bg-[#c28e48]/15 text-[#c28e48]' : 'text-zinc-400 hover:text-white'
                 }`}
               >
                 {k}
@@ -276,13 +276,13 @@ println!("{}", res.raw_prompt);`,
           </div>
         </div>
 
-        <div className="relative rounded border border-white/[0.08] bg-[#09090b] p-4">
+        <div className="relative rounded border border-white/[0.08] bg-[#050507] p-4">
           <button
             type="button"
             onClick={() => void handleCopy()}
-            className="absolute right-3 top-3 inline-flex items-center gap-1 rounded border border-white/[0.1] bg-[#111114] px-2.5 py-1 font-mono text-[10px] text-zinc-300 cursor-pointer"
+            className="absolute right-3 top-3 inline-flex items-center gap-1 rounded border border-white/[0.1] bg-[#0b0d12] px-2.5 py-1 font-mono text-[10px] text-zinc-300 cursor-pointer"
           >
-            {copied ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
+            {copied ? <Check className="h-3 w-3 text-[#6db89b]" /> : <Copy className="h-3 w-3" />}
             <span>{copied ? 'Copied' : 'Copy'}</span>
           </button>
           <pre className="overflow-x-auto font-mono text-xs text-zinc-300 pr-16">

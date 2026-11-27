@@ -66,7 +66,7 @@ export function IntegrationsTab({ settings, apiBaseUrl }: IntegrationsTabProps) 
   return (
     <div className="space-y-6">
       <div className="border-b border-white/[0.08] pb-5">
-        <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#e5a952]">
+        <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#9687c2]">
           Ecosystem &amp; Connectors
         </div>
         <h1 className="mt-1 text-2xl font-bold tracking-tight text-white">
@@ -90,13 +90,13 @@ export function IntegrationsTab({ settings, apiBaseUrl }: IntegrationsTabProps) 
           return (
             <div
               key={item.name}
-              className="rounded-lg border border-white/[0.08] bg-[#111114] p-4 space-y-2"
+              className="rounded-lg border border-white/[0.08] bg-[#0b0d12] p-4 space-y-2"
             >
               <div className="flex items-center justify-between">
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-white">
-                  <Icon className="h-4 w-4 text-[#e5a952]" /> {item.name}
+                  <Icon className="h-4 w-4 text-[#9687c2]" /> {item.name}
                 </span>
-                <span className="rounded bg-emerald-500/15 px-2 py-0.5 font-mono text-[9px] font-semibold text-emerald-400">
+                <span className="rounded bg-[#5da88a]/15 px-2 py-0.5 font-mono text-[9px] font-semibold text-[#6db89b]">
                   {item.status}
                 </span>
               </div>
@@ -107,11 +107,11 @@ export function IntegrationsTab({ settings, apiBaseUrl }: IntegrationsTabProps) 
       </div>
 
       {/* MCP Config Generator */}
-      <div className="rounded-lg border border-white/[0.08] bg-[#111114] p-5 space-y-4">
+      <div className="rounded-lg border border-white/[0.08] bg-[#0b0d12] p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-white">
-              <Plug className="h-4 w-4 text-[#e5a952]" />
+              <Plug className="h-4 w-4 text-[#9687c2]" />
               <span>Model Context Protocol (MCP) Configuration</span>
             </div>
             <p className="mt-1 text-xs text-zinc-400">
@@ -122,12 +122,12 @@ export function IntegrationsTab({ settings, apiBaseUrl }: IntegrationsTabProps) 
           </div>
 
           <div className="flex items-center gap-2">
-            <div className="flex items-center rounded border border-white/[0.08] bg-[#09090b] p-1">
+            <div className="flex items-center rounded border border-white/[0.08] bg-[#050507] p-1">
               <button
                 type="button"
                 onClick={() => setMcpMode('remote')}
                 className={`inline-flex items-center gap-1 rounded px-2.5 py-1 font-mono text-[11px] cursor-pointer ${
-                  mcpMode === 'remote' ? 'bg-[#e5a952]/15 text-[#e5a952]' : 'text-zinc-400'
+                  mcpMode === 'remote' ? 'bg-[#9687c2]/15 text-[#9687c2]' : 'text-zinc-400'
                 }`}
               >
                 <Cloud className="h-3 w-3" /> Cloud URL (/mcp)
@@ -136,7 +136,7 @@ export function IntegrationsTab({ settings, apiBaseUrl }: IntegrationsTabProps) 
                 type="button"
                 onClick={() => setMcpMode('stdio')}
                 className={`inline-flex items-center gap-1 rounded px-2.5 py-1 font-mono text-[11px] cursor-pointer ${
-                  mcpMode === 'stdio' ? 'bg-[#e5a952]/15 text-[#e5a952]' : 'text-zinc-400'
+                  mcpMode === 'stdio' ? 'bg-[#9687c2]/15 text-[#9687c2]' : 'text-zinc-400'
                 }`}
               >
                 <Terminal className="h-3 w-3" /> Local Stdio
@@ -146,7 +146,7 @@ export function IntegrationsTab({ settings, apiBaseUrl }: IntegrationsTabProps) 
             <button
               type="button"
               onClick={() => void handleCopy('mcp', activeConfig)}
-              className="inline-flex items-center gap-1.5 rounded bg-[#e5a952] px-3 py-1.5 font-mono text-xs font-semibold text-[#09090b] hover:bg-[#eab86c] cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded bg-[#9687c2] px-3 py-1.5 font-mono text-xs font-semibold text-[#050507] hover:bg-[#b4a7d8] cursor-pointer"
             >
               {copiedId === 'mcp' ? (
                 <Check className="h-3.5 w-3.5" />
@@ -158,15 +158,15 @@ export function IntegrationsTab({ settings, apiBaseUrl }: IntegrationsTabProps) 
           </div>
         </div>
 
-        <pre className="rounded border border-white/[0.08] bg-[#09090b] p-4 font-mono text-xs text-zinc-200 overflow-x-auto">
+        <pre className="rounded border border-white/[0.08] bg-[#050507] p-4 font-mono text-xs text-zinc-200 overflow-x-auto">
           {activeConfig}
         </pre>
 
         {/* Exposed MCP Tools List */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-white/[0.06]">
           {MCP_TOOLS.map((t) => (
-            <div key={t.name} className="rounded border border-white/[0.06] bg-[#09090b] p-2.5">
-              <div className="font-mono text-xs text-[#e5a952]">{t.name}</div>
+            <div key={t.name} className="rounded border border-white/[0.06] bg-[#050507] p-2.5">
+              <div className="font-mono text-xs text-[#9687c2]">{t.name}</div>
               <div className="mt-0.5 text-[11px] text-zinc-400">{t.desc}</div>
             </div>
           ))}

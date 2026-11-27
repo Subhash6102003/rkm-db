@@ -14,6 +14,7 @@ import {
 import type { RKMStore } from '@rkm/memory/store.js';
 import {
   LocalPersistentStorageEngine,
+  MODULE_COLOR_STYLES,
   RKM_MODULES,
   buildSqlForModules,
   executeRkmqlScript,
@@ -215,10 +216,10 @@ let planner = RecallPlanner::new(store.clone());`,
       {/* Header + New Local Project Creator */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-white/[0.08] pb-5">
         <div>
-          <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#e5a952]">
+          <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#d49b4b]">
             Step 1: Create Project &amp; Compose Engine · Step 2: Run &amp; Visualize
           </div>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-white">
+          <h1 className="font-display mt-1 text-2xl font-bold tracking-tight text-white">
             SQL &amp; Simulation Builder
           </h1>
           <p className="mt-1 text-xs text-zinc-400">
@@ -233,11 +234,11 @@ let planner = RecallPlanner::new(store.clone());`,
             value={newProjectName}
             onChange={(e) => setNewProjectName(e.target.value)}
             placeholder="New local project name..."
-            className="rounded border border-white/[0.12] bg-[#111114] px-3 py-1.5 font-mono text-xs text-white focus:border-[#e5a952] focus:outline-none w-48"
+            className="rounded-lg border border-white/[0.12] bg-[#0b0d12] px-3 py-1.5 font-mono text-xs text-white focus:border-[#599ca4] focus:outline-none w-48"
           />
           <button
             type="submit"
-            className="inline-flex items-center gap-1.5 rounded border border-[#e5a952]/40 bg-[#e5a952]/15 px-3 py-1.5 font-mono text-xs font-semibold text-[#e5a952] hover:bg-[#e5a952]/25 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#8b7bb8]/40 bg-[#8b7bb8]/15 px-3 py-1.5 font-mono text-xs font-semibold text-[#b4a7d8] hover:bg-[#8b7bb8]/25 cursor-pointer"
           >
             <FolderPlus className="h-3.5 w-3.5" />
             <span>+ New Local Project</span>
@@ -245,14 +246,14 @@ let planner = RecallPlanner::new(store.clone());`,
         </form>
       </div>
 
-      {/* Step 1: Intentional Module Picker (Clean when unselected!) */}
-      <div className="rounded-lg border border-white/[0.08] bg-[#111114] p-4 space-y-3">
+      {/* Step 1: Color-Coded Module Picker */}
+      <div className="card-surface rounded-xl p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 font-mono text-xs text-white">
-            <Layers className="h-4 w-4 text-[#e5a952]" />
+            <Layers className="h-4 w-4 text-[#72b6c0]" />
             <span>Step 1 · Select Database Modules to Combine ({selectedModules.length}/6 chosen)</span>
           </span>
-          <span className="font-mono text-[11px] text-emerald-400 tabular-nums">
+          <span className="font-mono text-[11px] text-[#6db89b] tabular-nums">
             {selectedModules.length === 0
               ? 'No modules selected yet — click boxes below or pick a starter recipe'
               : `${selectedModules.length} DBs Unified → 1 Bill (Save ~$${legacySaved}/mo)`}
@@ -262,19 +263,21 @@ let planner = RecallPlanner::new(store.clone());`,
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
           {RKM_MODULES.map((mod) => {
             const active = settings.enabledModules.includes(mod.id);
+            const modStyle = MODULE_COLOR_STYLES[mod.id];
             return (
               <button
                 key={mod.id}
                 type="button"
                 onClick={() => toggleModule(mod.id)}
-                className={`text-left rounded border p-2.5 transition-snappy cursor-pointer ${
+                className={`text-left rounded-lg border p-2.5 transition-snappy cursor-pointer ${
                   active
-                    ? 'border-[#e5a952] bg-[#e5a952]/12'
-                    : 'border-white/[0.1] bg-[#09090b] hover:border-white/25'
+                    ? modStyle.badge
+                    : 'border-white/[0.1] bg-[#050507] hover:border-white/25'
                 }`}
               >
                 <div className="flex items-center justify-between font-mono text-[10px]">
-                  <span className={active ? 'text-[#e5a952] font-bold uppercase' : 'text-zinc-400 uppercase'}>
+                  <span className={`inline-flex items-center gap-1 uppercase font-bold ${active ? modStyle.text : 'text-zinc-400'}`}>
+                    <span className={`h-1.5 w-1.5 rounded-full ${modStyle.dot}`} />
                     {active ? `✓ ${mod.id}` : mod.id}
                   </span>
                   <span className="text-zinc-500 tabular-nums">${mod.legacyMonthlyUsd}/mo</span>
@@ -288,8 +291,8 @@ let planner = RecallPlanner::new(store.clone());`,
       </div>
 
       {/* Step 2: SQL / RKMQL Editor */}
-      <div className="overflow-hidden rounded-lg border border-white/[0.1] bg-[#0d0d10]">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] bg-[#111114] px-4 py-2.5">
+      <div className="overflow-hidden rounded-xl border border-white/[0.1] bg-[#080a0f]">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] bg-[#0b0d12] px-4 py-2.5">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="font-mono text-[10px] uppercase text-zinc-500 mr-1">Starter Recipes:</span>
             {PRESET_RECIPES.map((p) => (
@@ -297,7 +300,7 @@ let planner = RecallPlanner::new(store.clone());`,
                 key={p.label}
                 type="button"
                 onClick={() => applyPreset(p)}
-                className="rounded border border-white/[0.08] bg-[#09090b] px-2.5 py-1 font-mono text-[10px] text-zinc-300 hover:border-[#e5a952]/40 hover:text-[#e5a952] transition-snappy cursor-pointer"
+                className="rounded-md border border-white/[0.08] bg-[#050507] px-2.5 py-1 font-mono text-[10px] text-zinc-300 hover:border-[#599ca4]/40 hover:text-[#8dc2c9] transition-snappy cursor-pointer"
               >
                 {p.label}
               </button>
@@ -308,7 +311,7 @@ let planner = RecallPlanner::new(store.clone());`,
             type="button"
             onClick={() => void handleRunAndBuild()}
             disabled={running}
-            className="inline-flex items-center gap-1.5 rounded bg-[#e5a952] px-3.5 py-1.5 font-mono text-xs font-semibold text-[#09090b] hover:bg-[#eab86c] transition-snappy cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#d49b4b] px-3.5 py-1.5 font-mono text-xs font-semibold text-[#050507] hover:bg-[#e0ae65] transition-snappy cursor-pointer"
           >
             <Play className="h-3.5 w-3.5 fill-current" />
             <span>{running ? 'Running...' : 'Run & Generate Simulation'}</span>
@@ -321,18 +324,18 @@ let planner = RecallPlanner::new(store.clone());`,
           onChange={(e) => setScript(e.target.value)}
           spellCheck={false}
           aria-label="RKMQL SQL and Memory Editor"
-          className="w-full bg-[#09090b] p-4 font-mono text-xs leading-relaxed text-zinc-100 focus:outline-none border-b border-white/[0.08]"
+          className="w-full bg-[#050507] p-4 font-mono text-xs leading-relaxed text-zinc-100 focus:outline-none border-b border-white/[0.08]"
         />
 
         {/* Execution Output + View Topology Jump Button */}
-        <div className="bg-[#111114] px-4 py-2 flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08]">
+        <div className="bg-[#0b0d12] px-4 py-2 flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08]">
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => setOutputTab('results')}
-              className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1 font-mono text-[11px] cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-mono text-[11px] cursor-pointer ${
                 outputTab === 'results'
-                  ? 'bg-[#e5a952]/15 text-[#e5a952]'
+                  ? 'bg-[#5da88a]/15 text-[#8bc9af]'
                   : 'text-zinc-400 hover:text-white'
               }`}
             >
@@ -342,9 +345,9 @@ let planner = RecallPlanner::new(store.clone());`,
             <button
               type="button"
               onClick={() => setOutputTab('generated')}
-              className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1 font-mono text-[11px] cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-mono text-[11px] cursor-pointer ${
                 outputTab === 'generated'
-                  ? 'bg-[#e5a952]/15 text-[#e5a952]'
+                  ? 'bg-[#7a87bf]/15 text-[#a0abd8]'
                   : 'text-zinc-400 hover:text-white'
               }`}
             >
@@ -355,14 +358,14 @@ let planner = RecallPlanner::new(store.clone());`,
 
           <div className="flex items-center gap-3">
             {execResult && (
-              <span className="font-mono text-[10px] text-emerald-400 tabular-nums">
+              <span className="font-mono text-[10px] text-[#6db89b] tabular-nums">
                 Saved locally · {execResult.steps.length} statements in {execResult.elapsedMs.toFixed(1)}ms
               </span>
             )}
             <button
               type="button"
               onClick={() => onNavigateTab('simulation')}
-              className="inline-flex items-center gap-1.5 rounded border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 font-mono text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500/25 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#599ca4]/40 bg-[#599ca4]/15 px-3 py-1 font-mono text-[11px] font-semibold text-[#8dc2c9] hover:bg-[#599ca4]/25 cursor-pointer"
             >
               <Activity className="h-3 w-3" />
               <span>Open Live Topology Simulation</span>
@@ -371,16 +374,16 @@ let planner = RecallPlanner::new(store.clone());`,
           </div>
         </div>
 
-        <div className="p-4 bg-[#09090b] min-h-[160px]">
+        <div className="p-4 bg-[#050507] min-h-[160px]">
           {outputTab === 'results' ? (
             execResult ? (
               <div className="space-y-2.5 font-mono text-xs">
                 {execResult.steps.map((s, idx) => (
                   <div
                     key={`${s.statement}-${idx}`}
-                    className={`rounded border p-3 ${
+                    className={`rounded-lg border p-3 ${
                       s.status === 'ok'
-                        ? 'border-white/[0.08] bg-[#111114]'
+                        ? 'border-white/[0.08] bg-[#0b0d12]'
                         : 'border-red-500/30 bg-red-500/10'
                     }`}
                   >
@@ -388,17 +391,17 @@ let planner = RecallPlanner::new(store.clone());`,
                       <span className="text-zinc-400 truncate">&gt; {s.statement}</span>
                       <span
                         className={`text-[10px] font-semibold uppercase ${
-                          s.status === 'ok' ? 'text-emerald-400' : 'text-red-300'
+                          s.status === 'ok' ? 'text-[#6db89b]' : 'text-red-300'
                         }`}
                       >
                         {s.status}
                       </span>
                     </div>
-                    <div className={`mt-1 ${s.status === 'ok' ? 'text-[#e5a952]' : 'text-red-200'}`}>
+                    <div className={`mt-1 ${s.status === 'ok' ? 'text-[#8dc2c9]' : 'text-red-200'}`}>
                       {s.message}
                     </div>
                     {s.data !== undefined && (
-                      <pre className="mt-2 max-h-36 overflow-auto rounded bg-[#09090b] p-2 text-[11px] text-zinc-300 border border-white/[0.06]">
+                      <pre className="mt-2 max-h-36 overflow-auto rounded bg-[#050507] p-2 text-[11px] text-zinc-300 border border-white/[0.06]">
                         {JSON.stringify(s.data, null, 2)}
                       </pre>
                     )}
@@ -413,14 +416,14 @@ let planner = RecallPlanner::new(store.clone());`,
           ) : (
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-1 rounded border border-white/[0.08] bg-[#111114] p-1">
+                <div className="flex items-center gap-1 rounded-lg border border-white/[0.08] bg-[#0b0d12] p-1">
                   {(['ts', 'python', 'rust'] as const).map((l) => (
                     <button
                       key={l}
                       type="button"
                       onClick={() => setCodeLang(l)}
-                      className={`rounded px-2.5 py-1 font-mono text-[10px] uppercase cursor-pointer ${
-                        codeLang === l ? 'bg-[#e5a952]/15 text-[#e5a952]' : 'text-zinc-400'
+                      className={`rounded-md px-2.5 py-1 font-mono text-[10px] uppercase cursor-pointer ${
+                        codeLang === l ? 'bg-[#7a87bf]/20 text-[#a0abd8]' : 'text-zinc-400'
                       }`}
                     >
                       {l}
@@ -430,9 +433,9 @@ let planner = RecallPlanner::new(store.clone());`,
                 <button
                   type="button"
                   onClick={() => void handleCopyCode()}
-                  className="inline-flex items-center gap-1 rounded border border-white/[0.1] bg-[#111114] px-2.5 py-1 font-mono text-[10px] text-zinc-300 cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded border border-white/[0.1] bg-[#0b0d12] px-2.5 py-1 font-mono text-[10px] text-zinc-300 cursor-pointer"
                 >
-                  {copiedCode ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
+                  {copiedCode ? <Check className="h-3 w-3 text-[#6db89b]" /> : <Copy className="h-3 w-3" />}
                   <span>{copiedCode ? 'Copied' : 'Copy Code'}</span>
                 </button>
               </div>

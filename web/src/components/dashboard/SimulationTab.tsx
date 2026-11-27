@@ -149,9 +149,9 @@ export function SimulationTab({
   return (
     <div className="space-y-4">
       {/* Transparent Local Mode Notice */}
-      <div className="rounded-lg border border-blue-500/30 bg-blue-500/10 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-blue-200">
+      <div className="rounded-xl border border-[#6794be]/30 bg-[#6794be]/10 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#92b5d6]">
         <span className="inline-flex items-center gap-2">
-          <HardDrive className="h-3.5 w-3.5 text-blue-400 shrink-0" />
+          <HardDrive className="h-3.5 w-3.5 text-[#7ea8cf] shrink-0" />
           <span>
             <strong>Local Visual Simulation ({activeProject.name}):</strong> Generated live from
             your local SQL workspace. <strong>Not uploaded to cloud servers.</strong>
@@ -160,23 +160,23 @@ export function SimulationTab({
         <button
           type="button"
           onClick={() => onNavigateTab('sql')}
-          className="inline-flex items-center gap-1 rounded border border-blue-400/40 bg-blue-500/20 px-2.5 py-1 font-mono text-[11px] text-blue-200 hover:bg-blue-500/30 cursor-pointer"
+          className="inline-flex items-center gap-1 rounded-md border border-[#6794be]/40 bg-[#6794be]/20 px-2.5 py-1 font-mono text-[11px] text-[#92b5d6] hover:bg-[#6794be]/30 cursor-pointer transition-snappy"
         >
           <Code2 className="h-3 w-3" /> Edit SQL &amp; Modules
         </button>
       </div>
 
-      {/* Exact 3-Pane Topology Workbench (Matching InfrIqa / Pipeline Screenshot) */}
-      <div className="overflow-hidden rounded-xl border border-white/[0.1] bg-[#0b0c10] shadow-2xl">
+      {/* Exact 3-Pane Flexbox Topology Workbench */}
+      <div className="overflow-hidden rounded-xl card-surface bg-[#080a0f] shadow-2xl">
         {/* Top Workbench Chrome */}
-        <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#0f1015] px-4 py-2.5">
+        <div className="flex items-center justify-between border-b border-white/[0.07] bg-[#0b0d12] px-4 py-2.5">
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-2 font-mono text-xs font-semibold text-white">
-              <Database className="h-3.5 w-3.5 text-[#e5a952]" />
+              <Database className="h-3.5 w-3.5 text-[#d49b4b]" />
               <span>RKMdb Topology</span>
             </div>
             <span className="text-zinc-700">/</span>
-            <span className="font-mono text-[11px] text-zinc-400">
+            <span className="font-mono text-[11px] text-[#8dc2c9]/90">
               {activeProject.id} · Local Simulation ({enabled.length}/6 DBs)
             </span>
           </div>
@@ -185,14 +185,14 @@ export function SimulationTab({
             <span
               className={`inline-flex items-center gap-1.5 rounded border px-2 py-0.5 ${
                 isWorking
-                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400'
-                  : 'border-amber-500/30 bg-amber-500/10 text-amber-300'
+                  ? 'border-[#5da88a]/30 bg-[#5da88a]/10 text-[#8bc9af]'
+                  : 'border-[#c28e48]/30 bg-[#d49b4b]/10 text-[#dfba82]'
               }`}
             >
               <span className="h-1.5 w-1.5 rounded-full bg-current animate-pulse" />
               {isWorking ? 'Local Active' : 'Needs SQL Run'}
             </span>
-            <div className="hidden sm:flex items-center rounded border border-white/[0.08] bg-[#09090b]">
+            <div className="hidden sm:flex items-center rounded border border-white/[0.08] bg-[#050507]">
               <button
                 type="button"
                 onClick={() => setZoom((z) => Math.max(85, z - 5))}
@@ -214,10 +214,10 @@ export function SimulationTab({
           </div>
         </div>
 
-        {/* Main 3-Pane Body */}
-        <div className="grid grid-cols-1 lg:grid-cols-12">
+        {/* Main 3-Pane Flexbox Body */}
+        <div className="flex flex-col lg:flex-row">
           {/* Left Rail */}
-          <aside className="lg:col-span-2 min-w-0 border-b lg:border-b-0 lg:border-r border-white/[0.08] bg-[#0d0e13] p-3 space-y-1">
+          <aside className="lg:w-48 shrink-0 border-b lg:border-b-0 lg:border-r border-white/[0.07] bg-[#090b10] p-3 space-y-1">
             {SIDEBAR_VIEWS.map((item) => {
               const Icon = item.icon;
               const active = activeView === item.id;
@@ -229,9 +229,9 @@ export function SimulationTab({
                     setActiveView(item.id);
                     setSelectedNodeId(item.node);
                   }}
-                  className={`flex w-full items-center gap-2.5 rounded px-2.5 py-2 text-left text-xs font-medium transition-snappy cursor-pointer ${
+                  className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs font-medium transition-snappy cursor-pointer ${
                     active
-                      ? 'bg-[#e5a952]/12 text-[#e5a952] border border-[#e5a952]/30'
+                      ? 'bg-[#d49b4b]/12 text-[#dfba82] border border-[#c28e48]/35'
                       : 'text-zinc-400 hover:text-zinc-200 border border-transparent'
                   }`}
                 >
@@ -241,24 +241,24 @@ export function SimulationTab({
               );
             })}
 
-            <div className="pt-4 mt-4 border-t border-white/[0.06] px-2 font-mono text-[10px] text-zinc-500 space-y-1">
-              <div>LSN: #{lsn}</div>
-              <div>Keys: {totalKeys}</div>
+            <div className="pt-4 mt-4 border-t border-white/[0.06] px-2 font-mono text-[10px] text-zinc-500 space-y-1 tabular-nums">
+              <div className="text-[#72b6c0]/80">LSN: #{lsn}</div>
+              <div className="text-[#6db89b]/80">Keys: {totalKeys}</div>
               <div>Mode: Local</div>
             </div>
           </aside>
 
           {/* Center Interactive SVG Topology Canvas */}
-          <div className="lg:col-span-7 min-w-0 relative bg-hairline-grid p-4 min-h-[430px] flex flex-col justify-between overflow-hidden">
+          <div className="flex-1 min-w-0 relative bg-hairline-grid p-4 min-h-[430px] flex flex-col justify-between overflow-hidden">
             {totalKeys === 0 && (
-              <div className="mb-2 rounded border border-amber-500/40 bg-amber-500/10 px-3 py-2 flex items-center justify-between gap-2 font-mono text-[11px] text-amber-200 z-10">
+              <div className="mb-2 rounded-lg border border-[#c28e48]/40 bg-[#d49b4b]/10 px-3 py-2 flex items-center justify-between gap-2 font-mono text-[11px] text-[#dfba82] z-10">
                 <span>
                   Workspace is empty — paste &amp; run SQL in SQL Editor to populate this topology.
                 </span>
                 <button
                   type="button"
                   onClick={() => onNavigateTab('sql')}
-                  className="rounded bg-[#e5a952] px-2 py-0.5 text-[10px] font-semibold text-[#09090b] cursor-pointer shrink-0"
+                  className="rounded-md bg-[#d49b4b] px-2.5 py-1 text-[10px] font-semibold text-[#050507] cursor-pointer shrink-0 hover:bg-[#e0ae65] transition-snappy"
                 >
                   Open SQL Editor
                 </button>
@@ -282,20 +282,20 @@ export function SimulationTab({
                   width="265"
                   height="128"
                   rx="10"
-                  fill="rgba(17, 17, 20, 0.55)"
-                  stroke="rgba(255, 255, 255, 0.14)"
+                  fill="rgba(11, 13, 18, 0.72)"
+                  stroke="rgba(93, 168, 138, 0.25)"
                   strokeDasharray="5 5"
                 />
-                <text x="198" y="300" fill="#71717a" fontSize="9.5" fontFamily="monospace">
+                <text x="198" y="300" fill="#5da88a" fontSize="9.5" fontFamily="monospace" opacity="0.75">
                   Local Storage Boundary ({activeProject.id})
                 </text>
 
-                {/* Active Paths */}
+                {/* Active Paths (Multi-Color Coded) */}
                 <path
                   id="topo-client-recall"
                   d="M 350 56 L 350 96"
                   fill="none"
-                  stroke={isWorking ? '#e5a952' : 'rgba(113,113,122,0.4)'}
+                  stroke={isWorking ? '#c28e48' : 'rgba(113,113,122,0.4)'}
                   strokeWidth="2"
                   className={isWorking ? 'animate-dash-flow' : ''}
                 />
@@ -303,7 +303,7 @@ export function SimulationTab({
                   id="topo-recall-facts"
                   d="M 425 124 L 515 124"
                   fill="none"
-                  stroke={hasGraph && isWorking ? '#e5a952' : 'rgba(113,113,122,0.3)'}
+                  stroke={hasGraph && isWorking ? '#9687c2' : 'rgba(113,113,122,0.3)'}
                   strokeWidth="2"
                   className={hasGraph && isWorking ? 'animate-dash-flow' : ''}
                 />
@@ -311,7 +311,7 @@ export function SimulationTab({
                   id="topo-keyspace-recall"
                   d="M 254 212 C 254 172, 315 178, 315 150"
                   fill="none"
-                  stroke={hasSqlOrAny && isWorking ? '#e5a952' : 'rgba(113,113,122,0.3)'}
+                  stroke={hasSqlOrAny && isWorking ? '#5da88a' : 'rgba(113,113,122,0.3)'}
                   strokeWidth="2"
                   className={hasSqlOrAny && isWorking ? 'animate-dash-flow' : ''}
                 />
@@ -321,7 +321,7 @@ export function SimulationTab({
                   id="topo-kv-keyspace"
                   d="M 140 125 C 170 125, 195 190, 215 225"
                   fill="none"
-                  stroke={hasCache ? 'rgba(229, 169, 82, 0.55)' : 'rgba(113,113,122,0.25)'}
+                  stroke={hasCache ? 'rgba(89, 156, 164, 0.65)' : 'rgba(113,113,122,0.25)'}
                   strokeWidth="1.5"
                   className={hasCache ? 'animate-dash-flow' : ''}
                 />
@@ -329,7 +329,7 @@ export function SimulationTab({
                   id="topo-ep-keyspace"
                   d="M 140 250 L 198 250"
                   fill="none"
-                  stroke={hasDocs ? 'rgba(148, 163, 184, 0.55)' : 'rgba(113,113,122,0.25)'}
+                  stroke={hasDocs ? 'rgba(103, 148, 190, 0.65)' : 'rgba(113,113,122,0.25)'}
                   strokeWidth="1.5"
                   className={hasDocs ? 'animate-dash-flow' : ''}
                 />
@@ -337,7 +337,7 @@ export function SimulationTab({
                   id="topo-keyspace-outbox"
                   d="M 310 245 L 342 245"
                   fill="none"
-                  stroke="rgba(148, 163, 184, 0.55)"
+                  stroke="rgba(93, 168, 138, 0.65)"
                   strokeWidth="1.5"
                   className={isWorking ? 'animate-dash-flow' : ''}
                 />
@@ -345,7 +345,7 @@ export function SimulationTab({
                   id="topo-outbox-vector"
                   d="M 438 245 C 480 245, 485 235, 515 235"
                   fill="none"
-                  stroke={hasVector ? 'rgba(96, 165, 250, 0.7)' : 'rgba(113,113,122,0.25)'}
+                  stroke={hasVector ? 'rgba(122, 135, 191, 0.75)' : 'rgba(113,113,122,0.25)'}
                   strokeWidth="1.5"
                   className={hasVector && isWorking ? 'animate-dash-flow' : ''}
                 />
@@ -353,7 +353,7 @@ export function SimulationTab({
                   id="topo-outbox-llm"
                   d="M 438 260 C 475 260, 485 315, 515 315"
                   fill="none"
-                  stroke={hasGraph ? 'rgba(96, 165, 250, 0.5)' : 'rgba(113,113,122,0.25)'}
+                  stroke={hasGraph ? 'rgba(184, 101, 96, 0.65)' : 'rgba(113,113,122,0.25)'}
                   strokeWidth="1.5"
                   className={hasGraph && isWorking ? 'animate-dash-flow' : ''}
                 />
@@ -361,27 +361,27 @@ export function SimulationTab({
                 {/* Moving SVG Packets (active only when modules enabled + workspace populated) */}
                 {isWorking && (
                   <>
-                    <circle r="3.5" fill="#e5a952">
+                    <circle r="3.5" fill="#d49b4b">
                       <animateMotion dur="1.4s" repeatCount="indefinite">
                         <mpath href="#topo-client-recall" />
                       </animateMotion>
                     </circle>
                     {hasGraph && (
-                      <circle r="3.5" fill="#e5a952">
+                      <circle r="3.5" fill="#9687c2">
                         <animateMotion dur="1.8s" repeatCount="indefinite">
                           <mpath href="#topo-recall-facts" />
                         </animateMotion>
                       </circle>
                     )}
                     {hasVector && (
-                      <circle r="3" fill="#60a5fa">
+                      <circle r="3" fill="#7a87bf">
                         <animateMotion dur="2.1s" repeatCount="indefinite">
                           <mpath href="#topo-outbox-vector" />
                         </animateMotion>
                       </circle>
                     )}
                     {hasDocs && (
-                      <circle r="3" fill="#94a3b8">
+                      <circle r="3" fill="#6794be">
                         <animateMotion dur="2.2s" repeatCount="indefinite">
                           <mpath href="#topo-ep-keyspace" />
                         </animateMotion>
@@ -392,16 +392,16 @@ export function SimulationTab({
 
                 {/* Node: Client */}
                 <g transform="translate(285, 16)">
-                  <rect width="130" height="40" rx="6" fill="#111218" stroke="rgba(255,255,255,0.18)" />
-                  <text x="65" y="19" textAnchor="middle" fill="#fafafa" fontSize="11" fontWeight="600">
+                  <rect width="130" height="40" rx="6" fill="#0b0d12" stroke="rgba(255,255,255,0.22)" />
+                  <text x="65" y="19" textAnchor="middle" fill="#f4f6f9" fontSize="11" fontWeight="600">
                     {activeProject.id}
                   </text>
-                  <text x="65" y="33" textAnchor="middle" fill="#71717a" fontSize="9" fontFamily="monospace">
+                  <text x="65" y="33" textAnchor="middle" fill="#d49b4b" fontSize="9" fontFamily="monospace">
                     Local Studio Session
                   </text>
                 </g>
 
-                {/* Node: RECALL Planner */}
+                {/* Node: RECALL Planner (Amber) */}
                 <g
                   transform="translate(275, 96)"
                   className="cursor-pointer"
@@ -411,51 +411,51 @@ export function SimulationTab({
                     width="150"
                     height="54"
                     rx="8"
-                    fill={selectedNodeId === 'recall' ? '#1c160e' : '#131318'}
-                    stroke="#e5a952"
+                    fill={selectedNodeId === 'recall' ? '#1c150c' : '#131110'}
+                    stroke="#c28e48"
                     strokeWidth={selectedNodeId === 'recall' ? '2' : '1.5'}
                   />
-                  <text x="75" y="24" textAnchor="middle" fill="#fafafa" fontSize="11.5" fontWeight="600">
+                  <text x="75" y="24" textAnchor="middle" fill="#f4f6f9" fontSize="11.5" fontWeight="600">
                     RECALL Planner
                   </text>
-                  <text x="75" y="40" textAnchor="middle" fill="#e5a952" fontSize="9.5" fontFamily="monospace">
+                  <text x="75" y="40" textAnchor="middle" fill="#d49b4b" fontSize="9.5" fontFamily="monospace">
                     {enabled.length}/6 DBs · {validationStatus}
                   </text>
                 </g>
 
-                {/* Node: Working KV (Cache) */}
+                {/* Node: Working KV (Cyan) */}
                 <g
                   transform="translate(20, 102)"
                   className="cursor-pointer"
                   opacity={hasCache ? 1 : 0.35}
                   onClick={() => setSelectedNodeId('keyspace')}
                 >
-                  <rect width="120" height="46" rx="6" fill="#111218" stroke="rgba(255,255,255,0.16)" />
-                  <text x="60" y="21" textAnchor="middle" fill="#fafafa" fontSize="11" fontWeight="600">
+                  <rect width="120" height="46" rx="6" fill="#081318" stroke="#599ca4" strokeOpacity="0.65" />
+                  <text x="60" y="21" textAnchor="middle" fill="#f4f6f9" fontSize="11" fontWeight="600">
                     Working KV
                   </text>
-                  <text x="60" y="36" textAnchor="middle" fill="#71717a" fontSize="9" fontFamily="monospace">
+                  <text x="60" y="36" textAnchor="middle" fill="#599ca4" fontSize="9" fontFamily="monospace">
                     {hasCache ? `${workingItems.length} keys` : 'Disabled'}
                   </text>
                 </g>
 
-                {/* Node: Episodic WAL (Docs) */}
+                {/* Node: Episodic WAL (Sky Blue) */}
                 <g
                   transform="translate(20, 226)"
                   className="cursor-pointer"
                   opacity={hasDocs ? 1 : 0.35}
                   onClick={() => setSelectedNodeId('keyspace')}
                 >
-                  <rect width="120" height="46" rx="6" fill="#111218" stroke="rgba(255,255,255,0.16)" />
-                  <text x="60" y="21" textAnchor="middle" fill="#fafafa" fontSize="11" fontWeight="600">
+                  <rect width="120" height="46" rx="6" fill="#08121c" stroke="#6794be" strokeOpacity="0.65" />
+                  <text x="60" y="21" textAnchor="middle" fill="#f4f6f9" fontSize="11" fontWeight="600">
                     Episodic WAL
                   </text>
-                  <text x="60" y="36" textAnchor="middle" fill="#71717a" fontSize="9" fontFamily="monospace">
+                  <text x="60" y="36" textAnchor="middle" fill="#6794be" fontSize="9" fontFamily="monospace">
                     {hasDocs ? `${episodes.length} turns` : 'Disabled'}
                   </text>
                 </g>
 
-                {/* Node: Ordered Keyspace */}
+                {/* Node: Ordered Keyspace (Emerald) */}
                 <g
                   transform="translate(198, 212)"
                   className="cursor-pointer"
@@ -465,22 +465,22 @@ export function SimulationTab({
                     width="112"
                     height="64"
                     rx="6"
-                    fill="#111218"
-                    stroke={selectedNodeId === 'keyspace' ? '#e5a952' : 'rgba(255,255,255,0.2)'}
-                    strokeWidth={selectedNodeId === 'keyspace' ? '2' : '1'}
+                    fill="#081511"
+                    stroke={selectedNodeId === 'keyspace' ? '#5da88a' : 'rgba(52,211,153,0.45)'}
+                    strokeWidth={selectedNodeId === 'keyspace' ? '2' : '1.2'}
                   />
-                  <text x="56" y="26" textAnchor="middle" fill="#fafafa" fontSize="10.5" fontWeight="600">
+                  <text x="56" y="26" textAnchor="middle" fill="#f4f6f9" fontSize="10.5" fontWeight="600">
                     Ordered Keyspace
                   </text>
                   <text x="56" y="42" textAnchor="middle" fill="#a1a1aa" fontSize="9" fontFamily="monospace">
                     {totalKeys} keys saved
                   </text>
-                  <text x="56" y="55" textAnchor="middle" fill="#34d399" fontSize="8.5" fontFamily="monospace">
+                  <text x="56" y="55" textAnchor="middle" fill="#5da88a" fontSize="8.5" fontFamily="monospace">
                     LOCAL ENGINE
                   </text>
                 </g>
 
-                {/* Node: Outbox Watermark */}
+                {/* Node: Outbox Watermark (Sky) */}
                 <g
                   transform="translate(342, 212)"
                   className="cursor-pointer"
@@ -490,22 +490,22 @@ export function SimulationTab({
                     width="96"
                     height="64"
                     rx="6"
-                    fill="#111218"
-                    stroke={selectedNodeId === 'outbox' ? '#e5a952' : 'rgba(255,255,255,0.2)'}
-                    strokeWidth={selectedNodeId === 'outbox' ? '2' : '1'}
+                    fill="#0b0f1b"
+                    stroke={selectedNodeId === 'outbox' ? '#6794be' : 'rgba(56,189,248,0.4)'}
+                    strokeWidth={selectedNodeId === 'outbox' ? '2' : '1.2'}
                   />
-                  <text x="48" y="26" textAnchor="middle" fill="#fafafa" fontSize="10.5" fontWeight="600">
+                  <text x="48" y="26" textAnchor="middle" fill="#f4f6f9" fontSize="10.5" fontWeight="600">
                     Outbox
                   </text>
                   <text x="48" y="42" textAnchor="middle" fill="#a1a1aa" fontSize="9" fontFamily="monospace">
                     LSN #{lsn}
                   </text>
-                  <text x="48" y="55" textAnchor="middle" fill="#60a5fa" fontSize="8.5" fontFamily="monospace">
+                  <text x="48" y="55" textAnchor="middle" fill="#6794be" fontSize="8.5" fontFamily="monospace">
                     {validationStatus}
                   </text>
                 </g>
 
-                {/* Node: Bitemporal Facts */}
+                {/* Node: Bitemporal Facts (Violet) */}
                 <g
                   transform="translate(515, 96)"
                   className="cursor-pointer"
@@ -516,24 +516,24 @@ export function SimulationTab({
                     width="155"
                     height="56"
                     rx="8"
-                    fill={selectedNodeId === 'facts' ? '#1c160e' : '#131318'}
-                    stroke={hasGraph ? '#e5a952' : 'rgba(255,255,255,0.16)'}
+                    fill={selectedNodeId === 'facts' ? '#171226' : '#110f1b'}
+                    stroke={hasGraph ? '#9687c2' : 'rgba(255,255,255,0.16)'}
                     strokeWidth={selectedNodeId === 'facts' ? '2' : '1.5'}
                   />
-                  <text x="77" y="23" textAnchor="middle" fill="#fafafa" fontSize="11" fontWeight="600">
+                  <text x="77" y="23" textAnchor="middle" fill="#f4f6f9" fontSize="11" fontWeight="600">
                     Bitemporal Facts
                   </text>
-                  <text x="77" y="38" textAnchor="middle" fill="#e5a952" fontSize="9" fontFamily="monospace">
+                  <text x="77" y="38" textAnchor="middle" fill="#b4a7d8" fontSize="9" fontFamily="monospace">
                     {hasGraph
                       ? `${activeFacts.length} active · ${allFacts.length - activeFacts.length} old`
                       : 'Disabled'}
                   </text>
-                  <text x="77" y="49" textAnchor="middle" fill="#71717a" fontSize="8" fontFamily="monospace">
+                  <text x="77" y="49" textAnchor="middle" fill="#9687c2" fontSize="8" fontFamily="monospace">
                     SUPERSESSION GRAPH
                   </text>
                 </g>
 
-                {/* Node: Vector PQ8 */}
+                {/* Node: Vector PQ8 (Indigo) */}
                 <g
                   transform="translate(515, 206)"
                   className="cursor-pointer"
@@ -544,29 +544,29 @@ export function SimulationTab({
                     width="155"
                     height="52"
                     rx="6"
-                    fill="#111218"
-                    stroke={hasVector ? 'rgba(96,165,250,0.45)' : 'rgba(255,255,255,0.12)'}
+                    fill="#0e1022"
+                    stroke={hasVector ? 'rgba(129,140,248,0.55)' : 'rgba(255,255,255,0.12)'}
                   />
-                  <text x="77" y="22" textAnchor="middle" fill="#fafafa" fontSize="11" fontWeight="600">
+                  <text x="77" y="22" textAnchor="middle" fill="#f4f6f9" fontSize="11" fontWeight="600">
                     Vector PQ8 Index
                   </text>
-                  <text x="77" y="38" textAnchor="middle" fill="#60a5fa" fontSize="9" fontFamily="monospace">
+                  <text x="77" y="38" textAnchor="middle" fill="#7a87bf" fontSize="9" fontFamily="monospace">
                     {hasVector ? `${episodes.length + allFacts.length} vecs (384-d)` : 'Disabled'}
                   </text>
                 </g>
 
-                {/* Node: Fact Extractor */}
+                {/* Node: Fact Extractor (Rose) */}
                 <g
                   transform="translate(515, 290)"
                   className="cursor-pointer"
                   opacity={hasGraph ? 1 : 0.35}
                   onClick={() => setSelectedNodeId('outbox')}
                 >
-                  <rect width="155" height="50" rx="6" fill="#111218" stroke="rgba(255,255,255,0.16)" />
-                  <text x="77" y="21" textAnchor="middle" fill="#fafafa" fontSize="11" fontWeight="600">
+                  <rect width="155" height="50" rx="6" fill="#190e14" stroke="rgba(251,113,133,0.45)" />
+                  <text x="77" y="21" textAnchor="middle" fill="#f4f6f9" fontSize="11" fontWeight="600">
                     Async Worker
                   </text>
-                  <text x="77" y="36" textAnchor="middle" fill="#71717a" fontSize="9" fontFamily="monospace">
+                  <text x="77" y="36" textAnchor="middle" fill="#d48a85" fontSize="9" fontFamily="monospace">
                     {hasGraph ? 'Local Outbox Sync' : 'Disabled'}
                   </text>
                 </g>
@@ -574,41 +574,46 @@ export function SimulationTab({
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/[0.06] font-mono text-[10px] text-zinc-400">
-              <span>Click any node to inspect live project metrics</span>
-              <div className="flex items-center gap-4">
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="h-0.5 w-4 bg-[#e5a952]" /> Active path
+              <span>Click any subsystem node to inspect live project metrics</span>
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="inline-flex items-center gap-1.5 text-[#dfba82]">
+                  <span className="h-0.5 w-3.5 bg-[#d49b4b]" /> RECALL
                 </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="h-0.5 w-4 bg-blue-400" /> Async worker
+                <span className="inline-flex items-center gap-1.5 text-[#8dc2c9]">
+                  <span className="h-0.5 w-3.5 bg-[#72b6c0]" /> Cache KV
                 </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="h-0.5 w-4 border-t border-dashed border-zinc-500" /> Local boundary
+                <span className="inline-flex items-center gap-1.5 text-[#b4a7d8]">
+                  <span className="h-0.5 w-3.5 bg-[#a99bd0]" /> Graph
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-[#a0abd8]">
+                  <span className="h-0.5 w-3.5 bg-[#7a87bf]" /> Vectors
                 </span>
               </div>
             </div>
           </div>
 
           {/* Right Analysis Inspector */}
-          <aside className="lg:col-span-3 min-w-0 border-t lg:border-t-0 lg:border-l border-white/[0.08] bg-[#0d0e13] p-4 flex flex-col justify-between space-y-4">
+          <aside className="lg:w-72 shrink-0 border-t lg:border-t-0 lg:border-l border-white/[0.07] bg-[#090b10] p-4 flex flex-col justify-between space-y-4">
             <div className="space-y-4">
               <div>
-                <div className="text-sm font-semibold text-white">Path &amp; Impact Analysis</div>
-                <div className="mt-2 rounded border border-[#e5a952]/30 bg-[#e5a952]/10 p-2.5">
-                  <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#e5a952]">
+                <div className="font-display text-sm font-semibold text-white">
+                  Path &amp; Impact Analysis
+                </div>
+                <div className="mt-2 rounded-lg border border-[#c28e48]/30 bg-[#d49b4b]/10 p-2.5">
+                  <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#dfba82]">
                     {detail.title}
                   </div>
-                  <div className="mt-1 font-mono text-[11px] text-zinc-200 leading-snug">
+                  <div className="mt-1 font-mono text-[11px] text-zinc-100 leading-snug">
                     {detail.path}
                   </div>
                   <p className="mt-1.5 text-[11px] text-zinc-400 leading-relaxed">{detail.desc}</p>
                 </div>
               </div>
 
-              <div className="rounded border border-white/[0.08] bg-[#111218] p-3">
+              <div className="rounded-lg border border-white/[0.08] bg-[#0b0d12] p-3">
                 <div className="flex items-center justify-between text-xs text-zinc-400">
                   <span className="inline-flex items-center gap-1.5">
-                    <Sparkles className="h-3.5 w-3.5 text-blue-400" /> Confidence
+                    <Sparkles className="h-3.5 w-3.5 text-[#72b6c0]" /> Confidence
                   </span>
                   <span className="font-mono text-white font-semibold tabular-nums">
                     {detail.confidence}%
@@ -616,21 +621,21 @@ export function SimulationTab({
                 </div>
                 <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-zinc-800">
                   <div
-                    className="h-full bg-blue-400 transition-all duration-300"
+                    className="h-full bg-[#599ca4] transition-all duration-300"
                     style={{ width: `${detail.confidence}%` }}
                   />
                 </div>
               </div>
 
-              <div className="rounded border border-white/[0.08] bg-[#111218] p-3">
+              <div className="rounded-lg border border-white/[0.08] bg-[#0b0d12] p-3">
                 <div className="flex items-center justify-between">
                   <div>
                     <div className="text-[11px] text-zinc-400">{detail.metricLabel}</div>
-                    <div className="mt-0.5 font-mono text-xl font-bold text-white tabular-nums">
+                    <div className="mt-0.5 font-mono text-xl font-bold text-[#6db89b] tabular-nums">
                       {detail.metricValue}
                     </div>
                   </div>
-                  <svg width="72" height="28" viewBox="0 0 72 28" className="text-emerald-400">
+                  <svg width="72" height="28" viewBox="0 0 72 28" className="text-[#6db89b]">
                     <polyline
                       fill="none"
                       stroke="currentColor"
@@ -645,14 +650,14 @@ export function SimulationTab({
                 </div>
               </div>
 
-              <div className="rounded border border-white/[0.08] bg-[#111218] p-3 space-y-2 text-xs">
+              <div className="rounded-lg border border-white/[0.08] bg-[#0b0d12] p-3 space-y-2 text-xs">
                 <div className="flex items-center justify-between">
                   <span className="text-zinc-400">Storage Scope</span>
-                  <span className="font-mono text-zinc-200">Local Only</span>
+                  <span className="font-mono text-[#92b5d6]">Local Only</span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-zinc-400">Validation</span>
-                  <span className="rounded bg-[#e5a952]/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#e5a952]">
+                  <span className="rounded bg-[#d49b4b]/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#dfba82]">
                     {detail.impact}
                   </span>
                 </div>
@@ -662,82 +667,82 @@ export function SimulationTab({
             <button
               type="button"
               onClick={() => onNavigateTab('sql')}
-              className="flex w-full items-center justify-center gap-2 rounded border border-white/[0.12] bg-[#14151c] py-2 font-mono text-xs text-zinc-200 hover:border-[#e5a952]/40 hover:text-white transition-snappy cursor-pointer"
+              className="flex w-full items-center justify-center gap-2 rounded-lg border border-[#c28e48]/35 bg-[#d49b4b]/10 py-2 font-mono text-xs text-[#dfba82] hover:border-[#c28e48]/60 hover:text-white transition-snappy cursor-pointer"
             >
-              <Code2 className="h-3.5 w-3.5 text-[#e5a952]" />
+              <Code2 className="h-3.5 w-3.5 text-[#d49b4b]" />
               <span>Modify Code in SQL Editor</span>
             </button>
           </aside>
         </div>
 
-        {/* Bottom 3 Layer Summary Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 border-t border-white/[0.08] bg-[#0d0e13] divide-y md:divide-y-0 md:divide-x divide-white/[0.08]">
-          <div className="p-4 flex items-center justify-between">
+        {/* Bottom 3 Layer Summary Strip (Flexbox) */}
+        <div className="flex flex-col md:flex-row border-t border-white/[0.07] bg-[#090b10] divide-y md:divide-y-0 md:divide-x divide-white/[0.07]">
+          <div className="flex-1 p-4 flex items-center justify-between">
             <div>
               <div className="flex items-center gap-2 text-xs font-semibold text-white">
-                <Database className="h-3.5 w-3.5 text-blue-400" />
+                <Database className="h-3.5 w-3.5 text-[#7ea8cf]" />
                 <span>Storage Layer</span>
               </div>
               <div className="mt-2 flex items-center gap-5 font-mono text-xs tabular-nums">
                 <div>
                   <div className="text-[10px] text-zinc-500">WAL LSN</div>
-                  <div className="text-white font-semibold">#{lsn}</div>
+                  <div className="text-[#92b5d6] font-semibold">#{lsn}</div>
                 </div>
                 <div>
                   <div className="text-[10px] text-zinc-500">Keys</div>
-                  <div className="text-emerald-400 font-semibold">{totalKeys}</div>
+                  <div className="text-[#6db89b] font-semibold">{totalKeys}</div>
                 </div>
                 <div>
                   <div className="text-[10px] text-zinc-500">Sync</div>
-                  <div className="text-emerald-400 font-semibold">Local ACID</div>
+                  <div className="text-[#6db89b] font-semibold">Local ACID</div>
                 </div>
               </div>
             </div>
-            <Database className="h-6 w-6 text-zinc-700" />
+            <Database className="h-6 w-6 text-[#7ea8cf]/25" />
           </div>
 
-          <div className="p-4 flex items-center justify-between">
+          <div className="flex-1 p-4 flex items-center justify-between">
             <div>
               <div className="flex items-center gap-2 text-xs font-semibold text-white">
-                <Cpu className="h-3.5 w-3.5 text-[#e5a952]" />
+                <Cpu className="h-3.5 w-3.5 text-[#d49b4b]" />
                 <span>Memory Layer</span>
               </div>
               <div className="mt-2 flex items-center gap-5 font-mono text-xs tabular-nums">
                 <div>
                   <div className="text-[10px] text-zinc-500">Composed</div>
-                  <div className="text-white font-semibold">{enabled.length}/6 DBs</div>
+                  <div className="text-[#8dc2c9] font-semibold">{enabled.length}/6 DBs</div>
                 </div>
                 <div>
                   <div className="text-[10px] text-zinc-500">Facts</div>
-                  <div className="text-[#e5a952] font-semibold">{activeFacts.length} active</div>
+                  <div className="text-[#b4a7d8] font-semibold">{activeFacts.length} active</div>
                 </div>
                 <div>
                   <div className="text-[10px] text-zinc-500">Savings</div>
-                  <div className="text-emerald-400 font-semibold">${savedMonthly}/mo</div>
+                  <div className="text-[#6db89b] font-semibold">${savedMonthly}/mo</div>
                 </div>
               </div>
             </div>
-            <Network className="h-6 w-6 text-zinc-700" />
+            <Network className="h-6 w-6 text-[#d49b4b]/25" />
           </div>
 
-          <div className="p-4 flex items-center justify-between">
+          <div className="flex-1 p-4 flex items-center justify-between">
             <div>
               <div className="flex items-center gap-2 text-xs font-semibold text-white">
-                <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
+                <ShieldCheck className="h-3.5 w-3.5 text-[#72b6c0]" />
                 <span>Local Runtime Layer</span>
               </div>
               <div className="mt-2 flex items-center gap-5 font-mono text-xs tabular-nums">
                 <div>
                   <div className="text-[10px] text-zinc-500">Cloud Upload</div>
-                  <div className="text-blue-300 font-semibold">None (Local)</div>
+                  <div className="text-[#92b5d6] font-semibold">None (Local)</div>
                 </div>
                 <div>
                   <div className="text-[10px] text-zinc-500">Status</div>
-                  <div className="text-emerald-400 font-semibold">{validationStatus}</div>
+                  <div className="text-[#6db89b] font-semibold">{validationStatus}</div>
                 </div>
               </div>
             </div>
-            <Activity className="h-6 w-6 text-zinc-700" />
+            <Activity className="h-6 w-6 text-[#72b6c0]/25" />
           </div>
         </div>
       </div>

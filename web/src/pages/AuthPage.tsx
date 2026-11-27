@@ -146,22 +146,53 @@ export function AuthPage({ initialMode }: AuthPageProps) {
   };
 
   return (
-    <section className="py-14 sm:py-20 bg-hairline-grid">
-      <div className="mx-auto max-w-md px-4">
-        <div className="rounded-lg border border-white/[0.1] bg-[#111114] p-6 sm:p-8 shadow-2xl">
+    <section className="py-14 sm:py-20 bg-hero-ambient flex-1 flex items-center">
+      <div className="mx-auto w-full max-w-4xl px-4 sm:px-6 flex flex-col lg:flex-row items-center gap-12">
+        {/* Left Context Column (Flexbox Desktop Split) */}
+        <div className="flex-1 space-y-5 hidden lg:block">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#8b7bb8]/30 bg-[#8b7bb8]/10 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#b4a7d8]">
+            Unified Cloud Studio
+          </div>
+          <h2 className="font-display text-3xl font-bold tracking-tight text-white leading-tight">
+            One Keyspace.
+            <br />
+            <span className="text-[#8dc2c9]">Zero Database Sprawl.</span>
+          </h2>
+          <p className="text-sm text-zinc-400 leading-relaxed max-w-md">
+            Launch your local or cloud RKMdb workspace with SQL Schema Composer, Edge Functions,
+            MCP configuration keys, and live Value-Density RECALL telemetry in one control plane.
+          </p>
+          <div className="space-y-3 pt-2 border-t border-white/[0.06] font-mono text-xs text-zinc-300">
+            <div className="flex items-center gap-2.5">
+              <span className="h-2 w-2 rounded-full bg-[#5da88a]" />
+              <span>Single ordered keyspace unifying 6 workload layers</span>
+            </div>
+            <div className="flex items-center gap-2.5">
+              <span className="h-2 w-2 rounded-full bg-[#a99bd0]" />
+              <span>Bitemporal supersession · 0% fact amnesia</span>
+            </div>
+            <div className="flex items-center gap-2.5">
+              <span className="h-2 w-2 rounded-full bg-[#72b6c0]" />
+              <span>SMTP 6-digit OTP + GitHub OAuth + Supabase Auth</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Auth Form Card */}
+        <div className="w-full max-w-md card-surface rounded-xl p-6 sm:p-8 shadow-2xl">
           {/* Header */}
           <div className="flex items-center justify-between">
-            <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#e5a952]">
+            <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#d49b4b]">
               {mode === 'login' ? 'Welcome Back' : 'Create Workspace'}
             </div>
             {authHealth && (
-              <span className="rounded border border-white/10 bg-[#09090b] px-2 py-0.5 font-mono text-[10px] text-zinc-400">
+              <span className="rounded border border-[#599ca4]/25 bg-[#599ca4]/10 px-2 py-0.5 font-mono text-[10px] text-[#8dc2c9]">
                 {authHealth.backend === 'supabase' ? 'Supabase Auth' : `SMTP: ${authHealth.smtpMode}`}
               </span>
             )}
           </div>
 
-          <h1 className="mt-2 text-2xl font-bold tracking-tight text-white">
+          <h1 className="font-display mt-2 text-2xl font-bold tracking-tight text-white">
             {mode === 'login' ? 'Sign in to RKMdb' : 'Create your RKMdb account'}
           </h1>
           <p className="mt-1.5 text-xs text-zinc-400">
@@ -172,9 +203,9 @@ export function AuthPage({ initialMode }: AuthPageProps) {
           <button
             type="button"
             onClick={() => void handleGitHub()}
-            className="mt-6 flex w-full items-center justify-center gap-2 rounded border border-white/[0.14] bg-[#09090b] px-4 py-2.5 text-xs font-semibold text-white hover:border-white/30 hover:bg-[#16161a] transition-snappy cursor-pointer"
+            className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg border border-[#8b7bb8]/30 bg-[#8b7bb8]/10 px-4 py-2.5 text-xs font-semibold text-white hover:border-[#8b7bb8]/60 hover:bg-[#8b7bb8]/15 transition-snappy cursor-pointer"
           >
-            <Github className="h-4 w-4" />
+            <Github className="h-4 w-4 text-[#b4a7d8]" />
             <span>Continue with GitHub</span>
           </button>
 
@@ -185,16 +216,16 @@ export function AuthPage({ initialMode }: AuthPageProps) {
           </div>
 
           {/* Auth Method Toggle */}
-          <div className="mb-5 grid grid-cols-2 gap-1 rounded border border-white/[0.08] bg-[#09090b] p-1">
+          <div className="mb-5 flex gap-1 rounded-lg border border-white/[0.08] bg-[#050507] p-1">
             <button
               type="button"
               onClick={() => {
                 setMethod('password');
                 setError(null);
               }}
-              className={`inline-flex items-center justify-center gap-1.5 rounded py-1.5 font-mono text-[11px] transition-snappy cursor-pointer ${
+              className={`flex-1 inline-flex items-center justify-center gap-1.5 rounded-md py-1.5 font-mono text-[11px] transition-snappy cursor-pointer ${
                 method === 'password'
-                  ? 'bg-[#e5a952]/15 text-[#e5a952]'
+                  ? 'bg-[#d49b4b]/15 text-[#dfba82]'
                   : 'text-zinc-400 hover:text-white'
               }`}
             >
@@ -207,9 +238,9 @@ export function AuthPage({ initialMode }: AuthPageProps) {
                 setMethod('otp');
                 setError(null);
               }}
-              className={`inline-flex items-center justify-center gap-1.5 rounded py-1.5 font-mono text-[11px] transition-snappy cursor-pointer ${
+              className={`flex-1 inline-flex items-center justify-center gap-1.5 rounded-md py-1.5 font-mono text-[11px] transition-snappy cursor-pointer ${
                 method === 'otp'
-                  ? 'bg-[#e5a952]/15 text-[#e5a952]'
+                  ? 'bg-[#599ca4]/15 text-[#8dc2c9]'
                   : 'text-zinc-400 hover:text-white'
               }`}
             >
@@ -219,19 +250,19 @@ export function AuthPage({ initialMode }: AuthPageProps) {
           </div>
 
           {error && (
-            <div className="mb-4 rounded border border-red-500/30 bg-red-500/10 px-3 py-2 font-mono text-xs text-red-300">
+            <div className="mb-4 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 font-mono text-xs text-red-300">
               {error}
             </div>
           )}
 
           {notice && (
-            <div className="mb-4 rounded border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 font-mono text-xs text-emerald-300">
+            <div className="mb-4 rounded-lg border border-[#5da88a]/30 bg-[#5da88a]/10 px-3 py-2 font-mono text-xs text-[#8bc9af]">
               {notice}
             </div>
           )}
 
           {devPreviewCode && (
-            <div className="mb-4 rounded border border-[#e5a952]/40 bg-[#e5a952]/10 px-3 py-2 font-mono text-xs text-[#e5a952]">
+            <div className="mb-4 rounded-lg border border-[#c28e48]/40 bg-[#d49b4b]/10 px-3 py-2 font-mono text-xs text-[#dfba82]">
               Local SMTP Capture — Your 6-digit OTP is: <strong>{devPreviewCode}</strong>
             </div>
           )}
@@ -251,7 +282,7 @@ export function AuthPage({ initialMode }: AuthPageProps) {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Subhash Maurya"
-                    className="w-full rounded border border-white/[0.12] bg-[#09090b] px-3 py-2 text-xs text-white placeholder:text-zinc-600 focus:border-[#e5a952] focus:outline-none"
+                    className="w-full rounded-lg border border-white/[0.12] bg-[#050507] px-3 py-2 text-xs text-white placeholder:text-zinc-600 focus:border-[#c28e48] focus:outline-none"
                   />
                 </div>
               )}
@@ -267,7 +298,7 @@ export function AuthPage({ initialMode }: AuthPageProps) {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@company.com"
-                  className="w-full rounded border border-white/[0.12] bg-[#09090b] px-3 py-2 text-xs text-white placeholder:text-zinc-600 focus:border-[#e5a952] focus:outline-none"
+                  className="w-full rounded-lg border border-white/[0.12] bg-[#050507] px-3 py-2 text-xs text-white placeholder:text-zinc-600 focus:border-[#c28e48] focus:outline-none"
                 />
               </div>
 
@@ -283,14 +314,14 @@ export function AuthPage({ initialMode }: AuthPageProps) {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full rounded border border-white/[0.12] bg-[#09090b] px-3 py-2 text-xs text-white placeholder:text-zinc-600 focus:border-[#e5a952] focus:outline-none"
+                  className="w-full rounded-lg border border-white/[0.12] bg-[#050507] px-3 py-2 text-xs text-white placeholder:text-zinc-600 focus:border-[#c28e48] focus:outline-none"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={loading}
-                className="flex w-full items-center justify-center gap-2 rounded bg-[#e5a952] px-4 py-2.5 text-xs font-semibold text-[#09090b] hover:bg-[#eab86c] disabled:opacity-50 transition-snappy cursor-pointer"
+                className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#d49b4b] px-4 py-2.5 text-xs font-semibold text-[#050507] hover:bg-[#e0ae65] disabled:opacity-50 transition-snappy cursor-pointer"
               >
                 <span>{loading ? 'Processing...' : mode === 'login' ? 'Sign In' : 'Create Account'}</span>
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -315,7 +346,7 @@ export function AuthPage({ initialMode }: AuthPageProps) {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@company.com"
-                  className="w-full rounded border border-white/[0.12] bg-[#09090b] px-3 py-2 text-xs text-white placeholder:text-zinc-600 focus:border-[#e5a952] focus:outline-none"
+                  className="w-full rounded-lg border border-white/[0.12] bg-[#050507] px-3 py-2 text-xs text-white placeholder:text-zinc-600 focus:border-[#599ca4] focus:outline-none"
                 />
               </div>
 
@@ -332,7 +363,7 @@ export function AuthPage({ initialMode }: AuthPageProps) {
                     value={otpCode}
                     onChange={(e) => setOtpCode(e.target.value)}
                     placeholder="123456"
-                    className="w-full rounded border border-white/[0.12] bg-[#09090b] px-3 py-2 font-mono text-sm tracking-[0.3em] text-white placeholder:text-zinc-600 focus:border-[#e5a952] focus:outline-none"
+                    className="w-full rounded-lg border border-white/[0.12] bg-[#050507] px-3 py-2 font-mono text-sm tracking-[0.3em] text-white placeholder:text-zinc-600 focus:border-[#599ca4] focus:outline-none"
                   />
                 </div>
               )}
@@ -340,7 +371,7 @@ export function AuthPage({ initialMode }: AuthPageProps) {
               <button
                 type="submit"
                 disabled={loading}
-                className="flex w-full items-center justify-center gap-2 rounded bg-[#e5a952] px-4 py-2.5 text-xs font-semibold text-[#09090b] hover:bg-[#eab86c] disabled:opacity-50 transition-snappy cursor-pointer"
+                className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#72b6c0] px-4 py-2.5 text-xs font-semibold text-[#050507] hover:bg-[#72b6c0] disabled:opacity-50 transition-snappy cursor-pointer"
               >
                 <ShieldCheck className="h-3.5 w-3.5" />
                 <span>
@@ -359,14 +390,14 @@ export function AuthPage({ initialMode }: AuthPageProps) {
             {mode === 'login' ? (
               <>
                 Don&apos;t have an account?{' '}
-                <Link to="/signup" className="text-[#e5a952] hover:underline font-medium">
+                <Link to="/signup" className="text-[#dfba82] hover:underline font-medium">
                   Sign up
                 </Link>
               </>
             ) : (
               <>
                 Already have an account?{' '}
-                <Link to="/login" className="text-[#e5a952] hover:underline font-medium">
+                <Link to="/login" className="text-[#dfba82] hover:underline font-medium">
                   Sign in
                 </Link>
               </>

@@ -107,7 +107,7 @@ export function ObservabilityTab({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/[0.08] pb-5">
         <div>
-          <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#e5a952]">
+          <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#6794be]">
             Diagnostics &amp; Audit Trail
           </div>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-white">
@@ -127,7 +127,7 @@ export function ObservabilityTab({
       {/* Real-Time Advisor Cards */}
       <div className="space-y-3">
         <div className="inline-flex items-center gap-1.5 font-mono text-xs text-white">
-          <ShieldAlert className="h-4 w-4 text-[#e5a952]" />
+          <ShieldAlert className="h-4 w-4 text-[#6794be]" />
           <span>Real-Time Performance &amp; Integrity Advisor</span>
         </div>
 
@@ -137,15 +137,15 @@ export function ObservabilityTab({
               key={adv.title}
               className={`rounded-lg border p-4 space-y-1.5 ${
                 adv.severity === 'warning'
-                  ? 'border-amber-500/30 bg-amber-500/5'
-                  : 'border-white/[0.08] bg-[#111114]'
+                  ? 'border-[#c28e48]/30 bg-[#d49b4b]/5'
+                  : 'border-white/[0.08] bg-[#0b0d12]'
               }`}
             >
               <div className="flex items-center gap-2">
                 {adv.severity === 'warning' ? (
-                  <AlertTriangle className="h-4 w-4 text-amber-400 shrink-0" />
+                  <AlertTriangle className="h-4 w-4 text-[#d49b4b] shrink-0" />
                 ) : (
-                  <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
+                  <CheckCircle2 className="h-4 w-4 text-[#6db89b] shrink-0" />
                 )}
                 <span className="text-xs font-semibold text-white">{adv.title}</span>
               </div>
@@ -156,10 +156,10 @@ export function ObservabilityTab({
       </div>
 
       {/* Log Stream Viewer */}
-      <div className="rounded-lg border border-white/[0.08] bg-[#111114] overflow-hidden">
+      <div className="rounded-lg border border-white/[0.08] bg-[#0b0d12] overflow-hidden">
         <div className="border-b border-white/[0.08] p-3.5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-1.5">
-            <FileText className="h-4 w-4 text-[#e5a952] mr-1" />
+            <FileText className="h-4 w-4 text-[#6794be] mr-1" />
             {(['ALL', 'WAL', 'FACT', 'WORKER'] as const).map((lvl) => (
               <button
                 key={lvl}
@@ -167,8 +167,8 @@ export function ObservabilityTab({
                 onClick={() => setLogFilter(lvl)}
                 className={`rounded border px-2.5 py-1 font-mono text-[10px] cursor-pointer ${
                   logFilter === lvl
-                    ? 'border-[#e5a952]/40 bg-[#e5a952]/15 text-[#e5a952]'
-                    : 'border-white/[0.08] bg-[#09090b] text-zinc-400 hover:text-white'
+                    ? 'border-[#6794be]/40 bg-[#6794be]/15 text-[#6794be]'
+                    : 'border-white/[0.08] bg-[#050507] text-zinc-400 hover:text-white'
                 }`}
               >
                 {lvl}
@@ -181,11 +181,11 @@ export function ObservabilityTab({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Filter log stream..."
-            className="rounded border border-white/[0.12] bg-[#09090b] px-3 py-1 font-mono text-xs text-white focus:border-[#e5a952] focus:outline-none"
+            className="rounded border border-white/[0.12] bg-[#050507] px-3 py-1 font-mono text-xs text-white focus:border-[#6794be] focus:outline-none"
           />
         </div>
 
-        <div className="max-h-80 overflow-y-auto bg-[#09090b] divide-y divide-white/[0.05] font-mono text-[11px]">
+        <div className="max-h-80 overflow-y-auto bg-[#050507] divide-y divide-white/[0.05] font-mono text-[11px]">
           {logs.length === 0 ? (
             <div className="p-5 text-center text-zinc-500">No matching log events.</div>
           ) : (
@@ -194,10 +194,10 @@ export function ObservabilityTab({
                 <span
                   className={`rounded px-1.5 py-0.5 text-[9px] font-bold shrink-0 ${
                     entry.level === 'FACT'
-                      ? 'bg-[#e5a952]/20 text-[#e5a952]'
+                      ? 'bg-[#6794be]/20 text-[#6794be]'
                       : entry.level === 'WORKER'
                       ? 'bg-blue-500/20 text-blue-300'
-                      : 'bg-emerald-500/20 text-emerald-400'
+                      : 'bg-[#5da88a]/20 text-[#6db89b]'
                   }`}
                 >
                   {entry.level}

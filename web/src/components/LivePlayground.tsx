@@ -9,6 +9,7 @@ import {
   RotateCcw,
   Search,
 } from 'lucide-react';
+import { Reveal } from './primitives/Reveal';
 import { MemoryStorageEngine } from '@rkm/storage/engine.js';
 import { RKMStore } from '@rkm/memory/store.js';
 import { RecallPlanner } from '@rkm/recall/planner.js';
@@ -234,451 +235,470 @@ export function LivePlayground() {
     : 0;
 
   return (
-    <section id="playground" className="border-b border-white/[0.08] py-16 sm:py-20">
+    <section id="playground" className="border-b border-white/[0.06] py-16 sm:py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        {/* Section Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8">
+        <Reveal>
           <div>
-            <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#e5a952]">
-              01 · Interactive Engine
-            </div>
-            <h2 className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-white">
-              Live RKMdb Playground
-            </h2>
-            <p className="mt-2 max-w-xl text-sm text-zinc-400">
-              Running the actual <code className="font-mono text-zinc-200">RKMStore</code> &amp;{' '}
-              <code className="font-mono text-zinc-200">RecallPlanner</code> in your browser. Query
-              memory, supersede bitemporal facts, and inspect the physical keyspace.
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => {
-              setQuery(PRESET_QUERIES[0]);
-              setTokenBudget(1500);
-              setIngestMessage(null);
-              void initEngine();
-            }}
-            className="inline-flex items-center gap-1.5 self-start rounded border border-white/[0.12] bg-[#111114] px-3 py-1.5 font-mono text-xs text-zinc-300 hover:border-white/25 hover:text-white transition-snappy cursor-pointer"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            <span>Reset Demo State</span>
-          </button>
-        </div>
-
-        {/* Main Interactive Shell */}
-        <div className="overflow-hidden rounded-lg border border-white/[0.1] bg-[#0d0d10]">
-          {/* Shell Top Bar / Tabs */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] bg-[#111114] px-4 py-2.5">
-            <div className="flex items-center gap-1" role="tablist" aria-label="Playground modes">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'recall'}
-                onClick={() => setActiveTab('recall')}
-                className={`inline-flex items-center gap-1.5 rounded px-3 py-1.5 font-mono text-xs transition-snappy cursor-pointer ${
-                  activeTab === 'recall'
-                    ? 'bg-[#e5a952]/15 text-[#e5a952] border border-[#e5a952]/30'
-                    : 'text-zinc-400 hover:text-zinc-200 border border-transparent'
-                }`}
-              >
-                <Search className="h-3.5 w-3.5" />
-                <span>RECALL Console</span>
-              </button>
+            {/* Section Header */}
+            <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8">
+              <div>
+                <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#d49b4b]">
+                  01 · Interactive Engine
+                </div>
+                <h2 className="font-display mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-white">
+                  Live RKMdb Playground
+                </h2>
+                <p className="mt-2 max-w-xl text-sm text-zinc-400">
+                  Running the actual <code className="font-mono text-[#8dc2c9]">RKMStore</code> &amp;{' '}
+                  <code className="font-mono text-[#dfba82]">RecallPlanner</code> in your browser. Query
+                  memory, supersede bitemporal facts, and inspect the color-coded keyspace.
+                </p>
+              </div>
 
               <button
                 type="button"
-                role="tab"
-                aria-selected={activeTab === 'ingest'}
-                onClick={() => setActiveTab('ingest')}
-                className={`inline-flex items-center gap-1.5 rounded px-3 py-1.5 font-mono text-xs transition-snappy cursor-pointer ${
-                  activeTab === 'ingest'
-                    ? 'bg-[#e5a952]/15 text-[#e5a952] border border-[#e5a952]/30'
-                    : 'text-zinc-400 hover:text-zinc-200 border border-transparent'
-                }`}
-              >
-                <Plus className="h-3.5 w-3.5" />
-                <span>Ingest &amp; Supersede</span>
-              </button>
-
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'keyspace'}
                 onClick={() => {
-                  setActiveTab('keyspace');
-                  void handleFilterKeys(keyPrefixFilter);
+                  setQuery(PRESET_QUERIES[0]);
+                  setTokenBudget(1500);
+                  setIngestMessage(null);
+                  void initEngine();
                 }}
-                className={`inline-flex items-center gap-1.5 rounded px-3 py-1.5 font-mono text-xs transition-snappy cursor-pointer ${
-                  activeTab === 'keyspace'
-                    ? 'bg-[#e5a952]/15 text-[#e5a952] border border-[#e5a952]/30'
-                    : 'text-zinc-400 hover:text-zinc-200 border border-transparent'
-                }`}
+                className="inline-flex items-center gap-1.5 self-start rounded-lg border border-white/[0.12] bg-[#0b0d12] px-3 py-1.5 font-mono text-xs text-zinc-300 hover:border-[#599ca4]/40 hover:text-white transition-snappy cursor-pointer"
               >
-                <Database className="h-3.5 w-3.5" />
-                <span>Inspect Keyspace ({keyEntries.length})</span>
+                <RotateCcw className="h-3.5 w-3.5" />
+                <span>Reset Demo State</span>
               </button>
             </div>
 
-            <div className="flex items-center gap-3 font-mono text-[11px] text-zinc-500">
-              <span className="inline-flex items-center gap-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                {ready ? 'Engine Ready' : 'Booting...'}
-              </span>
-              <span className="tabular-nums text-zinc-400">
-                {latencyMs.toFixed(2)} ms
-              </span>
-            </div>
-          </div>
-
-          {/* TAB 1: RECALL CONSOLE */}
-          {activeTab === 'recall' && (
-            <div className="p-4 sm:p-6 space-y-6">
-              <form onSubmit={handleRunRecall} className="space-y-4">
-                <div className="flex flex-col sm:flex-row gap-3">
-                  <div className="flex-1">
-                    <label htmlFor="recall-query" className="sr-only">
-                      RECALL Query
-                    </label>
-                    <input
-                      id="recall-query"
-                      type="text"
-                      value={query}
-                      onChange={(e) => setQuery(e.target.value)}
-                      placeholder="Ask RKMdb anything (e.g., What is the user's budget and project deadline?)"
-                      className="w-full rounded border border-white/[0.12] bg-[#09090b] px-3.5 py-2.5 font-mono text-xs sm:text-sm text-white placeholder:text-zinc-600 focus:border-[#e5a952] focus:outline-none transition-snappy"
-                    />
-                  </div>
+            {/* Main Interactive Shell */}
+            <div className="overflow-hidden rounded-xl card-surface bg-[#080a0f]">
+              {/* Shell Top Bar / Color-Coded Tabs */}
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] bg-[#0b0d12] px-4 py-2.5">
+                <div className="flex flex-wrap items-center gap-1" role="tablist" aria-label="Playground modes">
                   <button
-                    type="submit"
-                    className="inline-flex items-center justify-center gap-2 rounded bg-[#e5a952] px-4 py-2.5 font-mono text-xs font-semibold text-[#09090b] hover:bg-[#eab86c] transition-snappy cursor-pointer shrink-0"
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === 'recall'}
+                    onClick={() => setActiveTab('recall')}
+                    className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 font-mono text-xs transition-snappy cursor-pointer border ${
+                      activeTab === 'recall'
+                        ? 'bg-[#d49b4b]/15 text-[#dfba82] border-[#c28e48]/35'
+                        : 'text-zinc-400 hover:text-zinc-200 border-transparent'
+                    }`}
                   >
-                    <Play className="h-3.5 w-3.5 fill-current" />
-                    <span>Run RECALL</span>
+                    <Search className="h-3.5 w-3.5" />
+                    <span>RECALL Console</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === 'ingest'}
+                    onClick={() => setActiveTab('ingest')}
+                    className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 font-mono text-xs transition-snappy cursor-pointer border ${
+                      activeTab === 'ingest'
+                        ? 'bg-[#8b7bb8]/15 text-[#b4a7d8] border-[#8b7bb8]/35'
+                        : 'text-zinc-400 hover:text-zinc-200 border-transparent'
+                    }`}
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    <span>Ingest &amp; Supersede</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === 'keyspace'}
+                    onClick={() => {
+                      setActiveTab('keyspace');
+                      void handleFilterKeys(keyPrefixFilter);
+                    }}
+                    className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 font-mono text-xs transition-snappy cursor-pointer border ${
+                      activeTab === 'keyspace'
+                        ? 'bg-[#599ca4]/15 text-[#8dc2c9] border-[#599ca4]/35'
+                        : 'text-zinc-400 hover:text-zinc-200 border-transparent'
+                    }`}
+                  >
+                    <Database className="h-3.5 w-3.5" />
+                    <span>Inspect Keyspace ({keyEntries.length})</span>
                   </button>
                 </div>
 
-                {/* Preset Queries & Token Budget Slider */}
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="font-mono text-[11px] text-zinc-500 mr-1">Presets:</span>
-                    {PRESET_QUERIES.map((preset) => (
-                      <button
-                        key={preset}
-                        type="button"
-                        onClick={() => {
-                          setQuery(preset);
-                          void refreshState(preset, tokenBudget);
-                        }}
-                        className={`rounded border px-2 py-1 font-mono text-[11px] transition-snappy cursor-pointer ${
-                          query === preset
-                            ? 'border-[#e5a952]/40 bg-[#e5a952]/10 text-[#e5a952]'
-                            : 'border-white/[0.08] bg-[#111114] text-zinc-400 hover:text-zinc-200'
-                        }`}
-                      >
-                        {preset}
-                      </button>
-                    ))}
-                  </div>
-
-                  <div className="flex items-center gap-3 shrink-0">
-                    <label
-                      htmlFor="token-budget"
-                      className="font-mono text-[11px] text-zinc-400 tabular-nums"
-                    >
-                      token_budget: <span className="text-white font-semibold">{tokenBudget}</span>
-                    </label>
-                    <input
-                      id="token-budget"
-                      type="range"
-                      min={200}
-                      max={2000}
-                      step={100}
-                      value={tokenBudget}
-                      onChange={(e) => {
-                        const next = Number(e.target.value);
-                        setTokenBudget(next);
-                        void refreshState(query, next);
-                      }}
-                      className="w-32 accent-[#e5a952] cursor-pointer"
-                    />
-                  </div>
+                <div className="flex items-center gap-3 font-mono text-[11px] text-zinc-500">
+                  <span className="inline-flex items-center gap-1.5 text-[#8bc9af]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#5da88a]" />
+                    {ready ? 'Engine Ready' : 'Booting...'}
+                  </span>
+                  <span className="tabular-nums text-[#8dc2c9]">
+                    {latencyMs.toFixed(2)} ms
+                  </span>
                 </div>
-              </form>
+              </div>
 
-              {/* Results Grid */}
-              {recallResult && (
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-                  {/* Left: Planner Telemetry */}
-                  <div className="lg:col-span-5 space-y-4">
-                    <div className="rounded border border-white/[0.08] bg-[#111114] p-4 space-y-4">
-                      <div className="flex items-center justify-between">
-                        <span className="font-mono text-[11px] uppercase tracking-wider text-zinc-400">
-                          Planner Telemetry
-                        </span>
-                        <span className="rounded border border-[#e5a952]/30 bg-[#e5a952]/10 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase text-[#e5a952]">
-                          {recallResult.intent}
-                        </span>
+              {/* TAB 1: RECALL CONSOLE */}
+              {activeTab === 'recall' && (
+                <div className="p-4 sm:p-6 space-y-6">
+                  <form onSubmit={handleRunRecall} className="space-y-4">
+                    <div className="flex flex-col sm:flex-row gap-3">
+                      <div className="flex-1">
+                        <label htmlFor="recall-query" className="sr-only">
+                          RECALL Query
+                        </label>
+                        <input
+                          id="recall-query"
+                          type="text"
+                          value={query}
+                          onChange={(e) => setQuery(e.target.value)}
+                          placeholder="Ask RKMdb anything (e.g., What is the user's budget and project deadline?)"
+                          className="w-full rounded-lg border border-white/[0.12] bg-[#050507] px-3.5 py-2.5 font-mono text-xs sm:text-sm text-white placeholder:text-zinc-600 focus:border-[#c28e48] focus:outline-none transition-snappy"
+                        />
+                      </div>
+                      <button
+                        type="submit"
+                        className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#d49b4b] px-4 py-2.5 font-mono text-xs font-semibold text-[#050507] hover:bg-[#e0ae65] transition-snappy cursor-pointer shrink-0"
+                      >
+                        <Play className="h-3.5 w-3.5 fill-current" />
+                        <span>Run RECALL</span>
+                      </button>
+                    </div>
+
+                    {/* Preset Queries & Token Budget Slider */}
+                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="font-mono text-[11px] text-zinc-500 mr-1">Presets:</span>
+                        {PRESET_QUERIES.map((preset) => (
+                          <button
+                            key={preset}
+                            type="button"
+                            onClick={() => {
+                              setQuery(preset);
+                              void refreshState(preset, tokenBudget);
+                            }}
+                            className={`rounded-md border px-2.5 py-1 font-mono text-[11px] transition-snappy cursor-pointer ${
+                              query === preset
+                                ? 'border-[#c28e48]/45 bg-[#d49b4b]/10 text-[#dfba82]'
+                                : 'border-white/[0.08] bg-[#0b0d12] text-zinc-400 hover:text-zinc-200'
+                            }`}
+                          >
+                            {preset}
+                          </button>
+                        ))}
                       </div>
 
-                      {/* Token Budget Bar */}
-                      <div>
-                        <div className="flex justify-between font-mono text-xs tabular-nums mb-1.5">
-                          <span className="text-zinc-300">
-                            {recallResult.tokensUsed} / {recallResult.tokenBudget} tokens
-                          </span>
-                          <span className="text-[#e5a952]">
-                            {(100 - usedPct).toFixed(1)}% saved
-                          </span>
-                        </div>
-                        <div className="h-2 w-full overflow-hidden rounded-full bg-zinc-800">
-                          <div
-                            className="h-full bg-[#e5a952] transition-all duration-200"
-                            style={{ width: `${usedPct}%` }}
-                          />
-                        </div>
-                        <p className="mt-1.5 font-mono text-[10px] text-zinc-500">
-                          Zero-Padding Rule: unused tokens remain unused.
-                        </p>
+                      <div className="flex items-center gap-3 shrink-0">
+                        <label
+                          htmlFor="token-budget"
+                          className="font-mono text-[11px] text-zinc-400 tabular-nums"
+                        >
+                          token_budget: <span className="text-[#dfba82] font-semibold">{tokenBudget}</span>
+                        </label>
+                        <input
+                          id="token-budget"
+                          type="range"
+                          min={200}
+                          max={2000}
+                          step={100}
+                          value={tokenBudget}
+                          onChange={(e) => {
+                            const next = Number(e.target.value);
+                            setTokenBudget(next);
+                            void refreshState(query, next);
+                          }}
+                          className="w-32 accent-[#d49b4b] cursor-pointer"
+                        />
                       </div>
+                    </div>
+                  </form>
 
-                      {/* Breakdown */}
-                      <div className="grid grid-cols-3 gap-2 pt-2 border-t border-white/[0.06] font-mono text-xs tabular-nums">
-                        <div>
-                          <div className="text-[10px] text-zinc-500">Working</div>
-                          <div className="text-white font-semibold">
-                            {recallResult.workingTokens} tok
-                          </div>
-                        </div>
-                        <div>
-                          <div className="text-[10px] text-zinc-500">Facts</div>
-                          <div className="text-white font-semibold">
-                            {recallResult.factsTokens} tok
-                          </div>
-                        </div>
-                        <div>
-                          <div className="text-[10px] text-zinc-500">Episodes</div>
-                          <div className="text-white font-semibold">
-                            {recallResult.episodesTokens} tok
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Sub-intents */}
-                      <div className="pt-2 border-t border-white/[0.06]">
-                        <div className="font-mono text-[10px] uppercase tracking-wider text-zinc-500 mb-1.5">
-                          Decomposed Sub-Intents (Guaranteed Coverage)
-                        </div>
-                        <div className="flex flex-wrap gap-1.5">
-                          {recallResult.subIntents.map((sub) => (
-                            <span
-                              key={sub}
-                              className="rounded border border-white/10 bg-[#09090b] px-2 py-0.5 font-mono text-[11px] text-zinc-300"
-                            >
-                              {sub}
+                  {/* Results Split (Flexbox) */}
+                  {recallResult && (
+                    <div className="flex flex-col lg:flex-row gap-5">
+                      {/* Left: Planner Telemetry */}
+                      <div className="lg:w-[42%] shrink-0 space-y-4">
+                        <div className="rounded-xl border border-white/[0.08] bg-[#0b0d12] p-4 space-y-4">
+                          <div className="flex items-center justify-between">
+                            <span className="font-mono text-[11px] uppercase tracking-wider text-zinc-400">
+                              Planner Telemetry
                             </span>
-                          ))}
+                            <span className="rounded border border-[#8b7bb8]/35 bg-[#8b7bb8]/15 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase text-[#b4a7d8]">
+                              {recallResult.intent}
+                            </span>
+                          </div>
+
+                          {/* Token Budget Bar */}
+                          <div>
+                            <div className="flex justify-between font-mono text-xs tabular-nums mb-1.5">
+                              <span className="text-zinc-200">
+                                {recallResult.tokensUsed} / {recallResult.tokenBudget} tokens
+                              </span>
+                              <span className="text-[#6db89b] font-semibold">
+                                {(100 - usedPct).toFixed(1)}% saved
+                              </span>
+                            </div>
+                            <div className="h-2 w-full overflow-hidden rounded-full bg-zinc-800">
+                              <div
+                                className="h-full bg-[#d49b4b] transition-all duration-200"
+                                style={{ width: `${usedPct}%` }}
+                              />
+                            </div>
+                            <p className="mt-1.5 font-mono text-[10px] text-zinc-500">
+                              Zero-Padding Rule: unused tokens remain unused.
+                            </p>
+                          </div>
+
+                          {/* Breakdown by Color-Coded Tier */}
+                          <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/[0.06] font-mono text-xs tabular-nums">
+                            <div className="flex-1">
+                              <div className="text-[10px] text-[#72b6c0]">Working</div>
+                              <div className="text-white font-semibold">
+                                {recallResult.workingTokens} tok
+                              </div>
+                            </div>
+                            <div className="flex-1">
+                              <div className="text-[10px] text-[#a99bd0]">Facts</div>
+                              <div className="text-white font-semibold">
+                                {recallResult.factsTokens} tok
+                              </div>
+                            </div>
+                            <div className="flex-1">
+                              <div className="text-[10px] text-[#7ea8cf]">Episodes</div>
+                              <div className="text-white font-semibold">
+                                {recallResult.episodesTokens} tok
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Sub-intents */}
+                          <div className="pt-2 border-t border-white/[0.06]">
+                            <div className="font-mono text-[10px] uppercase tracking-wider text-zinc-500 mb-1.5">
+                              Decomposed Sub-Intents (Guaranteed Coverage)
+                            </div>
+                            <div className="flex flex-wrap gap-1.5">
+                              {recallResult.subIntents.map((sub) => (
+                                <span
+                                  key={sub}
+                                  className="rounded border border-[#7a87bf]/25 bg-[#7a87bf]/10 px-2 py-0.5 font-mono text-[11px] text-[#a0abd8]"
+                                >
+                                  {sub}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Right: Assembled LLM Prompt */}
+                      <div className="flex-1 min-w-0">
+                        <div className="h-full rounded-xl border border-[#5da88a]/25 bg-[#050507] p-4 flex flex-col">
+                          <div className="flex items-center justify-between border-b border-white/[0.06] pb-2.5 mb-3">
+                            <span className="font-mono text-[11px] uppercase tracking-wider text-[#6db89b]">
+                              Assembled Context Payload (Ready for LLM)
+                            </span>
+                            <span className="font-mono text-[10px] text-[#dfba82] tabular-nums">
+                              {recallResult.citations.length} verified citations
+                            </span>
+                          </div>
+                          <pre className="flex-1 overflow-x-auto whitespace-pre-wrap font-mono text-xs leading-relaxed text-zinc-200">
+                            {recallResult.rawCombinedPrompt || '(No matching context within budget)'}
+                          </pre>
                         </div>
                       </div>
                     </div>
-                  </div>
+                  )}
+                </div>
+              )}
 
-                  {/* Right: Assembled LLM Prompt */}
-                  <div className="lg:col-span-7">
-                    <div className="h-full rounded border border-white/[0.08] bg-[#09090b] p-4 flex flex-col">
-                      <div className="flex items-center justify-between border-b border-white/[0.06] pb-2.5 mb-3">
-                        <span className="font-mono text-[11px] uppercase tracking-wider text-zinc-400">
-                          Assembled Context Payload (Ready for LLM)
-                        </span>
-                        <span className="font-mono text-[10px] text-zinc-500 tabular-nums">
-                          {recallResult.citations.length} verified citations
-                        </span>
+              {/* TAB 2: INGEST & SUPERSEDE */}
+              {activeTab === 'ingest' && (
+                <div className="p-4 sm:p-6 flex flex-col lg:flex-row gap-6">
+                  <form onSubmit={handleIngest} className="lg:w-1/2 space-y-4">
+                    <div>
+                      <label
+                        htmlFor="episodic-input"
+                        className="block font-mono text-[11px] uppercase tracking-wider text-[#7ea8cf] mb-1.5"
+                      >
+                        1. Append Episodic Turn (WAL)
+                      </label>
+                      <textarea
+                        id="episodic-input"
+                        rows={3}
+                        value={eventText}
+                        onChange={(e) => setEventText(e.target.value)}
+                        className="w-full rounded-lg border border-white/[0.12] bg-[#050507] px-3 py-2 font-mono text-xs text-white focus:border-[#8b7bb8] focus:outline-none"
+                      />
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <div className="flex-1">
+                        <label
+                          htmlFor="fact-subject"
+                          className="block font-mono text-[10px] uppercase text-zinc-500 mb-1"
+                        >
+                          Subject
+                        </label>
+                        <input
+                          id="fact-subject"
+                          type="text"
+                          value={factSubject}
+                          onChange={(e) => setFactSubject(e.target.value)}
+                          className="w-full rounded-lg border border-white/[0.12] bg-[#050507] px-2.5 py-1.5 font-mono text-xs text-white focus:border-[#8b7bb8] focus:outline-none"
+                        />
                       </div>
-                      <pre className="flex-1 overflow-x-auto whitespace-pre-wrap font-mono text-xs leading-relaxed text-zinc-200">
-                        {recallResult.rawCombinedPrompt || '(No matching context within budget)'}
-                      </pre>
+                      <div className="flex-1">
+                        <label
+                          htmlFor="fact-predicate"
+                          className="block font-mono text-[10px] uppercase text-zinc-500 mb-1"
+                        >
+                          Predicate
+                        </label>
+                        <input
+                          id="fact-predicate"
+                          type="text"
+                          value={factPredicate}
+                          onChange={(e) => setFactPredicate(e.target.value)}
+                          className="w-full rounded-lg border border-white/[0.12] bg-[#050507] px-2.5 py-1.5 font-mono text-xs text-white focus:border-[#8b7bb8] focus:outline-none"
+                        />
+                      </div>
+                      <div className="flex-1">
+                        <label
+                          htmlFor="fact-object"
+                          className="block font-mono text-[10px] uppercase text-zinc-500 mb-1"
+                        >
+                          New Object Value
+                        </label>
+                        <input
+                          id="fact-object"
+                          type="text"
+                          value={factObject}
+                          onChange={(e) => setFactObject(e.target.value)}
+                          className="w-full rounded-lg border border-white/[0.12] bg-[#050507] px-2.5 py-1.5 font-mono text-xs text-white focus:border-[#8b7bb8] focus:outline-none"
+                        />
+                      </div>
+                    </div>
+
+                    <button
+                      type="submit"
+                      className="inline-flex items-center gap-2 rounded-lg bg-[#a99bd0] px-4 py-2 font-mono text-xs font-semibold text-[#050507] hover:bg-[#b4a7d8] transition-snappy cursor-pointer"
+                    >
+                      <Activity className="h-3.5 w-3.5" />
+                      <span>Commit Event &amp; Supersede Fact</span>
+                    </button>
+
+                    {ingestMessage && (
+                      <div className="rounded-lg border border-[#5da88a]/30 bg-[#5da88a]/10 px-3 py-2 font-mono text-xs text-[#8bc9af]">
+                        {ingestMessage}
+                      </div>
+                    )}
+                  </form>
+
+                  {/* Live Bitemporal Lineage Timeline */}
+                  <div className="lg:w-1/2 rounded-xl border border-white/[0.08] bg-[#0b0d12] p-4">
+                    <div className="flex items-center justify-between border-b border-white/[0.06] pb-2.5 mb-3">
+                      <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-[#b4a7d8]">
+                        <Clock className="h-3.5 w-3.5 text-[#a99bd0]" />
+                        Bitemporal Lineage ({factSubject} · {factPredicate})
+                      </span>
+                      <span className="font-mono text-[10px] text-zinc-500 tabular-nums">
+                        {budgetHistory.length} versions
+                      </span>
+                    </div>
+
+                    <div className="space-y-2.5">
+                      {budgetHistory.map((fact) => {
+                        const isActive = fact.validTo === null;
+                        return (
+                          <div
+                            key={fact.id}
+                            className={`rounded-lg border p-3 font-mono text-xs ${
+                              isActive
+                                ? 'border-[#5da88a]/40 bg-[#5da88a]/[0.07]'
+                                : 'border-[#b86560]/20 bg-[#050507] opacity-80'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between">
+                              <span className={`font-semibold ${isActive ? 'text-white' : 'text-[#d48a85]/80 line-through'}`}>
+                                {fact.object}
+                              </span>
+                              <span
+                                className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                                  isActive
+                                    ? 'bg-[#5da88a]/20 text-[#8bc9af]'
+                                    : 'bg-[#b86560]/15 text-[#d48a85]'
+                                }`}
+                              >
+                                {isActive ? 'ACTIVE' : 'SUPERSEDED'}
+                              </span>
+                            </div>
+                            <div className="mt-1 text-[11px] text-zinc-400 tabular-nums">
+                              valid: [{fact.validFrom.split('T')[0]} →{' '}
+                              {fact.validTo ? fact.validTo.split('T')[0] : 'PRESENT'}]
+                            </div>
+                            <div className="mt-0.5 text-[10px] text-[#7ea8cf]/80">
+                              provenance: {fact.sourceEventId}
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
                 </div>
               )}
-            </div>
-          )}
 
-          {/* TAB 2: INGEST & SUPERSEDE */}
-          {activeTab === 'ingest' && (
-            <div className="p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
-              <form onSubmit={handleIngest} className="lg:col-span-6 space-y-4">
-                <div>
-                  <label
-                    htmlFor="episodic-input"
-                    className="block font-mono text-[11px] uppercase tracking-wider text-zinc-400 mb-1.5"
-                  >
-                    1. Append Episodic Turn (WAL)
-                  </label>
-                  <textarea
-                    id="episodic-input"
-                    rows={3}
-                    value={eventText}
-                    onChange={(e) => setEventText(e.target.value)}
-                    className="w-full rounded border border-white/[0.12] bg-[#09090b] px-3 py-2 font-mono text-xs text-white focus:border-[#e5a952] focus:outline-none"
-                  />
-                </div>
-
-                <div className="grid grid-cols-3 gap-2">
-                  <div>
-                    <label
-                      htmlFor="fact-subject"
-                      className="block font-mono text-[10px] uppercase text-zinc-500 mb-1"
-                    >
-                      Subject
-                    </label>
-                    <input
-                      id="fact-subject"
-                      type="text"
-                      value={factSubject}
-                      onChange={(e) => setFactSubject(e.target.value)}
-                      className="w-full rounded border border-white/[0.12] bg-[#09090b] px-2.5 py-1.5 font-mono text-xs text-white focus:border-[#e5a952] focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label
-                      htmlFor="fact-predicate"
-                      className="block font-mono text-[10px] uppercase text-zinc-500 mb-1"
-                    >
-                      Predicate
-                    </label>
-                    <input
-                      id="fact-predicate"
-                      type="text"
-                      value={factPredicate}
-                      onChange={(e) => setFactPredicate(e.target.value)}
-                      className="w-full rounded border border-white/[0.12] bg-[#09090b] px-2.5 py-1.5 font-mono text-xs text-white focus:border-[#e5a952] focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label
-                      htmlFor="fact-object"
-                      className="block font-mono text-[10px] uppercase text-zinc-500 mb-1"
-                    >
-                      New Object Value
-                    </label>
-                    <input
-                      id="fact-object"
-                      type="text"
-                      value={factObject}
-                      onChange={(e) => setFactObject(e.target.value)}
-                      className="w-full rounded border border-white/[0.12] bg-[#09090b] px-2.5 py-1.5 font-mono text-xs text-white focus:border-[#e5a952] focus:outline-none"
-                    />
-                  </div>
-                </div>
-
-                <button
-                  type="submit"
-                  className="inline-flex items-center gap-2 rounded bg-[#e5a952] px-4 py-2 font-mono text-xs font-semibold text-[#09090b] hover:bg-[#eab86c] transition-snappy cursor-pointer"
-                >
-                  <Activity className="h-3.5 w-3.5" />
-                  <span>Commit Event &amp; Supersede Fact</span>
-                </button>
-
-                {ingestMessage && (
-                  <div className="rounded border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 font-mono text-xs text-emerald-300">
-                    {ingestMessage}
-                  </div>
-                )}
-              </form>
-
-              {/* Live Bitemporal Lineage Timeline */}
-              <div className="lg:col-span-6 rounded border border-white/[0.08] bg-[#111114] p-4">
-                <div className="flex items-center justify-between border-b border-white/[0.06] pb-2.5 mb-3">
-                  <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-zinc-300">
-                    <Clock className="h-3.5 w-3.5 text-[#e5a952]" />
-                    Bitemporal Lineage ({factSubject} · {factPredicate})
-                  </span>
-                  <span className="font-mono text-[10px] text-zinc-500 tabular-nums">
-                    {budgetHistory.length} versions
-                  </span>
-                </div>
-
-                <div className="space-y-2.5">
-                  {budgetHistory.map((fact) => {
-                    const isActive = fact.validTo === null;
-                    return (
-                      <div
-                        key={fact.id}
-                        className={`rounded border p-3 font-mono text-xs ${
-                          isActive
-                            ? 'border-[#e5a952]/40 bg-[#e5a952]/5'
-                            : 'border-white/[0.06] bg-[#09090b] opacity-75'
+              {/* TAB 3: INSPECT KEYSPACE */}
+              {activeTab === 'keyspace' && (
+                <div className="p-4 sm:p-6 space-y-4">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-zinc-500 mr-1">
+                      <Layers className="h-3.5 w-3.5" /> Prefix:
+                    </span>
+                    {[
+                      { label: 'All Keys', prefix: '', activeCls: 'border-white/40 bg-white/10 text-white' },
+                      { label: 'kv/ (Working)', prefix: 'kv/', activeCls: 'border-[#599ca4]/50 bg-[#599ca4]/15 text-[#8dc2c9]' },
+                      { label: 'ev/ (Episodic)', prefix: 'ev/', activeCls: 'border-[#6794be]/50 bg-[#6794be]/15 text-[#92b5d6]' },
+                      { label: 'fact/ (Semantic)', prefix: 'fact/', activeCls: 'border-[#8b7bb8]/50 bg-[#8b7bb8]/15 text-[#b4a7d8]' },
+                      { label: 'outbox/ (Async)', prefix: 'outbox/', activeCls: 'border-[#c28e48]/50 bg-[#d49b4b]/15 text-[#dfba82]' },
+                    ].map((f) => (
+                      <button
+                        key={f.label}
+                        type="button"
+                        onClick={() => void handleFilterKeys(f.prefix)}
+                        className={`rounded-md border px-2.5 py-1 font-mono text-[11px] transition-snappy cursor-pointer ${
+                          keyPrefixFilter === f.prefix
+                            ? f.activeCls
+                            : 'border-white/[0.08] bg-[#0b0d12] text-zinc-400 hover:text-zinc-200'
                         }`}
                       >
-                        <div className="flex items-center justify-between">
-                          <span className="font-semibold text-white">{fact.object}</span>
-                          <span
-                            className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
-                              isActive
-                                ? 'bg-[#e5a952]/20 text-[#e5a952]'
-                                : 'bg-zinc-800 text-zinc-400'
-                            }`}
-                          >
-                            {isActive ? 'ACTIVE' : 'SUPERSEDED'}
-                          </span>
-                        </div>
-                        <div className="mt-1 text-[11px] text-zinc-400 tabular-nums">
-                          valid: [{fact.validFrom.split('T')[0]} →{' '}
-                          {fact.validTo ? fact.validTo.split('T')[0] : 'PRESENT'}]
-                        </div>
-                        <div className="mt-0.5 text-[10px] text-zinc-500">
-                          provenance: {fact.sourceEventId}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* TAB 3: INSPECT KEYSPACE */}
-          {activeTab === 'keyspace' && (
-            <div className="p-4 sm:p-6 space-y-4">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-zinc-500 mr-1">
-                  <Layers className="h-3.5 w-3.5" /> Prefix:
-                </span>
-                {[
-                  { label: 'All Keys', prefix: '' },
-                  { label: 'kv/ (Working)', prefix: 'kv/' },
-                  { label: 'ev/ (Episodic)', prefix: 'ev/' },
-                  { label: 'fact/ (Semantic)', prefix: 'fact/' },
-                  { label: 'outbox/ (Async)', prefix: 'outbox/' },
-                ].map((f) => (
-                  <button
-                    key={f.label}
-                    type="button"
-                    onClick={() => void handleFilterKeys(f.prefix)}
-                    className={`rounded border px-2.5 py-1 font-mono text-[11px] transition-snappy cursor-pointer ${
-                      keyPrefixFilter === f.prefix
-                        ? 'border-[#e5a952]/40 bg-[#e5a952]/10 text-[#e5a952]'
-                        : 'border-white/[0.08] bg-[#111114] text-zinc-400 hover:text-zinc-200'
-                    }`}
-                  >
-                    {f.label}
-                  </button>
-                ))}
-              </div>
-
-              <div className="max-h-80 overflow-y-auto rounded border border-white/[0.08] bg-[#09090b] divide-y divide-white/[0.06]">
-                {keyEntries.map(([k, v]) => (
-                  <div key={k} className="p-3 font-mono text-[11px]">
-                    <div className="text-[#e5a952] break-all">{k}</div>
-                    <div className="mt-1 text-zinc-400 break-all line-clamp-2">{v}</div>
+                        {f.label}
+                      </button>
+                    ))}
                   </div>
-                ))}
-              </div>
+
+                  <div className="max-h-80 overflow-y-auto rounded-lg border border-white/[0.08] bg-[#050507] divide-y divide-white/[0.06]">
+                    {keyEntries.map(([k, v]) => {
+                      const keyColor = k.startsWith('kv/')
+                        ? 'text-[#72b6c0]'
+                        : k.startsWith('ev/')
+                        ? 'text-[#7ea8cf]'
+                        : k.startsWith('fact/') || k.startsWith('edge/')
+                        ? 'text-[#a99bd0]'
+                        : k.startsWith('vec/')
+                        ? 'text-[#939ed1]'
+                        : k.startsWith('outbox/')
+                        ? 'text-[#d49b4b]'
+                        : 'text-[#6db89b]';
+                      return (
+                        <div key={k} className="p-3 font-mono text-[11px]">
+                          <div className={`${keyColor} break-all`}>{k}</div>
+                          <div className="mt-1 text-zinc-400 break-all line-clamp-2">{v}</div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
-          )}
-        </div>
+          </div>
+        </Reveal>
       </div>
     </section>
   );

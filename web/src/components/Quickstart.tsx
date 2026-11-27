@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Check, Copy } from 'lucide-react';
+import { Reveal } from './primitives/Reveal';
 
 const SNIPPETS = {
   cli: `# 1. Clone and install RKMdb
@@ -48,68 +49,70 @@ export function Quickstart() {
   };
 
   return (
-    <section id="quickstart" className="border-b border-white/[0.08] py-16 sm:py-20">
+    <section id="quickstart" className="border-b border-white/[0.06] py-16 sm:py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="rounded-lg border border-white/[0.08] bg-[#111114]/70 p-6 sm:p-8">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#e5a952]">
-                04 · Getting Started
+        <Reveal>
+          <div className="card-surface rounded-xl p-6 sm:p-8">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div>
+                <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#6db89b]">
+                  04 · Getting Started
+                </div>
+                <h2 className="font-display mt-2 text-2xl font-bold tracking-tight text-white">
+                  Run Locally in Under 60 Seconds
+                </h2>
               </div>
-              <h2 className="mt-2 text-2xl font-bold tracking-tight text-white">
-                Run Locally in Under 60 Seconds
-              </h2>
+
+              <div className="flex flex-wrap items-center gap-1 rounded-lg border border-white/[0.08] bg-[#050507] p-1 self-start">
+                {(
+                  [
+                    { id: 'cli', label: 'CLI / Benchmark', activeClass: 'bg-[#5da88a]/15 text-[#8bc9af] border-[#5da88a]/35' },
+                    { id: 'typescript', label: 'TypeScript SDK', activeClass: 'bg-[#599ca4]/15 text-[#8dc2c9] border-[#599ca4]/35' },
+                    { id: 'rust', label: 'Rust Core', activeClass: 'bg-[#d49b4b]/15 text-[#dfba82] border-[#c28e48]/35' },
+                  ] as const
+                ).map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setActive(tab.id)}
+                    className={`rounded-md px-3 py-1.5 font-mono text-[11px] border transition-snappy cursor-pointer ${
+                      active === tab.id
+                        ? tab.activeClass
+                        : 'text-zinc-400 hover:text-white border-transparent'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            <div className="flex items-center gap-1 rounded border border-white/[0.08] bg-[#09090b] p-1 self-start">
-              {(
-                [
-                  { id: 'cli', label: 'CLI / Benchmark' },
-                  { id: 'typescript', label: 'TypeScript SDK' },
-                  { id: 'rust', label: 'Rust Core' },
-                ] as const
-              ).map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActive(tab.id)}
-                  className={`rounded px-2.5 py-1 font-mono text-[11px] transition-snappy cursor-pointer ${
-                    active === tab.id
-                      ? 'bg-[#e5a952]/15 text-[#e5a952]'
-                      : 'text-zinc-400 hover:text-white'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
+            <div className="relative mt-6 rounded-lg border border-white/[0.08] bg-[#050507] p-4 sm:p-5">
+              <button
+                type="button"
+                onClick={() => void handleCopy()}
+                aria-label="Copy code snippet"
+                className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-md border border-white/[0.1] bg-[#11151d] px-2.5 py-1 font-mono text-[11px] text-zinc-300 hover:border-[#599ca4]/40 hover:text-white transition-snappy cursor-pointer"
+              >
+                {copied ? (
+                  <>
+                    <Check className="h-3 w-3 text-[#5da88a]" />
+                    <span>Copied</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3 w-3" />
+                    <span>Copy</span>
+                  </>
+                )}
+              </button>
+
+              <pre className="overflow-x-auto font-mono text-xs leading-relaxed text-zinc-200 pr-20">
+                <code>{SNIPPETS[active]}</code>
+              </pre>
             </div>
           </div>
-
-          <div className="relative mt-6 rounded border border-white/[0.08] bg-[#09090b] p-4 sm:p-5">
-            <button
-              type="button"
-              onClick={() => void handleCopy()}
-              aria-label="Copy code snippet"
-              className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded border border-white/[0.1] bg-[#111114] px-2.5 py-1 font-mono text-[11px] text-zinc-300 hover:border-white/25 hover:text-white transition-snappy cursor-pointer"
-            >
-              {copied ? (
-                <>
-                  <Check className="h-3 w-3 text-emerald-400" />
-                  <span>Copied</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="h-3 w-3" />
-                  <span>Copy</span>
-                </>
-              )}
-            </button>
-
-            <pre className="overflow-x-auto font-mono text-xs leading-relaxed text-zinc-200 pr-20">
-              <code>{SNIPPETS[active]}</code>
-            </pre>
-          </div>
-        </div>
+        </Reveal>
       </div>
     </section>
   );

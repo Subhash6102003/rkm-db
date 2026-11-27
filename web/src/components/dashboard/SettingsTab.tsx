@@ -56,7 +56,7 @@ export function SettingsTab({ settings, totalKeys, onSaveSettings }: SettingsTab
   return (
     <div className="space-y-6">
       <div className="border-b border-white/[0.08] pb-5">
-        <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#e5a952]">
+        <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#c28e48]">
           Keys, Drains &amp; Usage
         </div>
         <h1 className="mt-1 text-2xl font-bold tracking-tight text-white">
@@ -69,14 +69,14 @@ export function SettingsTab({ settings, totalKeys, onSaveSettings }: SettingsTab
 
       {/* API Keys & MCP Tokens + Subscription Quotas */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-7 rounded-lg border border-white/[0.08] bg-[#111114] p-5 space-y-4">
+        <div className="lg:col-span-7 rounded-lg border border-white/[0.08] bg-[#0b0d12] p-5 space-y-4">
           <div className="flex items-center gap-2 font-mono text-xs text-white">
-            <Key className="h-4 w-4 text-[#e5a952]" />
+            <Key className="h-4 w-4 text-[#c28e48]" />
             <span>API Keys &amp; MCP Access Tokens</span>
           </div>
 
           <div className="space-y-3 font-mono text-xs">
-            <div className="rounded border border-white/[0.08] bg-[#09090b] p-3 space-y-2">
+            <div className="rounded border border-white/[0.08] bg-[#050507] p-3 space-y-2">
               <div className="flex items-center justify-between text-[11px] text-zinc-400">
                 <span>RKMdb HTTP API Key</span>
                 <div className="flex items-center gap-2">
@@ -85,13 +85,13 @@ export function SettingsTab({ settings, totalKeys, onSaveSettings }: SettingsTab
                     onClick={() => void copySecret('api', form.apiKey)}
                     className="inline-flex items-center gap-1 text-zinc-300 hover:text-white cursor-pointer"
                   >
-                    {copiedKey === 'api' ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
+                    {copiedKey === 'api' ? <Check className="h-3 w-3 text-[#6db89b]" /> : <Copy className="h-3 w-3" />}
                     <span>{copiedKey === 'api' ? 'Copied' : 'Copy'}</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => rotateKey('api')}
-                    className="inline-flex items-center gap-1 text-[#e5a952] hover:underline cursor-pointer"
+                    className="inline-flex items-center gap-1 text-[#c28e48] hover:underline cursor-pointer"
                   >
                     <RefreshCw className="h-3 w-3" /> Rotate
                   </button>
@@ -100,7 +100,7 @@ export function SettingsTab({ settings, totalKeys, onSaveSettings }: SettingsTab
               <div className="text-zinc-200 break-all">{form.apiKey}</div>
             </div>
 
-            <div className="rounded border border-white/[0.08] bg-[#09090b] p-3 space-y-2">
+            <div className="rounded border border-white/[0.08] bg-[#050507] p-3 space-y-2">
               <div className="flex items-center justify-between text-[11px] text-zinc-400">
                 <span>MCP Server Token (`rkmdb-mcp`)</span>
                 <div className="flex items-center gap-2">
@@ -109,13 +109,13 @@ export function SettingsTab({ settings, totalKeys, onSaveSettings }: SettingsTab
                     onClick={() => void copySecret('mcp', form.mcpKey)}
                     className="inline-flex items-center gap-1 text-zinc-300 hover:text-white cursor-pointer"
                   >
-                    {copiedKey === 'mcp' ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
+                    {copiedKey === 'mcp' ? <Check className="h-3 w-3 text-[#6db89b]" /> : <Copy className="h-3 w-3" />}
                     <span>{copiedKey === 'mcp' ? 'Copied' : 'Copy'}</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => rotateKey('mcp')}
-                    className="inline-flex items-center gap-1 text-[#e5a952] hover:underline cursor-pointer"
+                    className="inline-flex items-center gap-1 text-[#c28e48] hover:underline cursor-pointer"
                   >
                     <RefreshCw className="h-3 w-3" /> Rotate
                   </button>
@@ -127,10 +127,10 @@ export function SettingsTab({ settings, totalKeys, onSaveSettings }: SettingsTab
         </div>
 
         {/* Subscription Usage Quotas */}
-        <div className="lg:col-span-5 rounded-lg border border-white/[0.08] bg-[#111114] p-5 space-y-4">
+        <div className="lg:col-span-5 rounded-lg border border-white/[0.08] bg-[#0b0d12] p-5 space-y-4">
           <div className="flex items-center justify-between">
             <span className="font-mono text-xs text-white">Subscription &amp; Quotas</span>
-            <span className="rounded bg-[#e5a952]/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#e5a952]">
+            <span className="rounded bg-[#c28e48]/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#c28e48]">
               {form.planTier}
             </span>
           </div>
@@ -143,7 +143,7 @@ export function SettingsTab({ settings, totalKeys, onSaveSettings }: SettingsTab
               </div>
               <div className="h-1.5 w-full rounded-full bg-zinc-800 overflow-hidden">
                 <div
-                  className="h-full bg-[#e5a952]"
+                  className="h-full bg-[#c28e48]"
                   style={{ width: `${Math.max(2, (totalKeys / 100000) * 100)}%` }}
                 />
               </div>
@@ -155,7 +155,7 @@ export function SettingsTab({ settings, totalKeys, onSaveSettings }: SettingsTab
                 <span className="text-white">30 / hr (Supabase SMTP)</span>
               </div>
               <div className="h-1.5 w-full rounded-full bg-zinc-800 overflow-hidden">
-                <div className="h-full bg-emerald-400" style={{ width: '10%' }} />
+                <div className="h-full bg-[#5da88a]" style={{ width: '10%' }} />
               </div>
             </div>
 
@@ -176,10 +176,10 @@ export function SettingsTab({ settings, totalKeys, onSaveSettings }: SettingsTab
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <form
           onSubmit={handleSave}
-          className="lg:col-span-7 rounded-lg border border-white/[0.08] bg-[#111114] p-5 space-y-4"
+          className="lg:col-span-7 rounded-lg border border-white/[0.08] bg-[#0b0d12] p-5 space-y-4"
         >
           <div className="flex items-center gap-2 font-mono text-xs text-white">
-            <Sliders className="h-4 w-4 text-[#e5a952]" />
+            <Sliders className="h-4 w-4 text-[#c28e48]" />
             <span>Runtime, Log Drain &amp; RECALL Weights</span>
           </div>
 
@@ -193,7 +193,7 @@ export function SettingsTab({ settings, totalKeys, onSaveSettings }: SettingsTab
                 onChange={(e) =>
                   setForm({ ...form, engineMode: e.target.value as 'local' | 'render' })
                 }
-                className="w-full rounded border border-white/[0.12] bg-[#09090b] px-3 py-2 font-mono text-xs text-white focus:border-[#e5a952] focus:outline-none"
+                className="w-full rounded border border-white/[0.12] bg-[#050507] px-3 py-2 font-mono text-xs text-white focus:border-[#c28e48] focus:outline-none"
               >
                 <option value="local">Browser Local Persistent</option>
                 <option value="render">Live Render API</option>
@@ -208,7 +208,7 @@ export function SettingsTab({ settings, totalKeys, onSaveSettings }: SettingsTab
                 type="text"
                 value={form.tenantId}
                 onChange={(e) => setForm({ ...form, tenantId: e.target.value })}
-                className="w-full rounded border border-white/[0.12] bg-[#09090b] px-3 py-2 font-mono text-xs text-white focus:border-[#e5a952] focus:outline-none"
+                className="w-full rounded border border-white/[0.12] bg-[#050507] px-3 py-2 font-mono text-xs text-white focus:border-[#c28e48] focus:outline-none"
               />
             </div>
           </div>
@@ -222,7 +222,7 @@ export function SettingsTab({ settings, totalKeys, onSaveSettings }: SettingsTab
                 type="text"
                 value={form.sessionId}
                 onChange={(e) => setForm({ ...form, sessionId: e.target.value })}
-                className="w-full rounded border border-white/[0.12] bg-[#09090b] px-3 py-2 font-mono text-xs text-white focus:border-[#e5a952] focus:outline-none"
+                className="w-full rounded border border-white/[0.12] bg-[#050507] px-3 py-2 font-mono text-xs text-white focus:border-[#c28e48] focus:outline-none"
               />
             </div>
 
@@ -234,7 +234,7 @@ export function SettingsTab({ settings, totalKeys, onSaveSettings }: SettingsTab
                 type="text"
                 value={form.logDrainUrl}
                 onChange={(e) => setForm({ ...form, logDrainUrl: e.target.value })}
-                className="w-full rounded border border-white/[0.12] bg-[#09090b] px-3 py-2 font-mono text-xs text-white focus:border-[#e5a952] focus:outline-none"
+                className="w-full rounded border border-white/[0.12] bg-[#050507] px-3 py-2 font-mono text-xs text-white focus:border-[#c28e48] focus:outline-none"
               />
             </div>
           </div>
@@ -242,7 +242,7 @@ export function SettingsTab({ settings, totalKeys, onSaveSettings }: SettingsTab
           <div className="space-y-3 pt-2 border-t border-white/[0.06] font-mono text-xs">
             <div className="flex items-center justify-between">
               <span className="text-zinc-300">Working Memory Floor</span>
-              <span className="text-[#e5a952] tabular-nums">
+              <span className="text-[#c28e48] tabular-nums">
                 {Math.round(form.workingMemoryFloorRatio * 100)}%
               </span>
             </div>
@@ -255,12 +255,12 @@ export function SettingsTab({ settings, totalKeys, onSaveSettings }: SettingsTab
               onChange={(e) =>
                 setForm({ ...form, workingMemoryFloorRatio: Number(e.target.value) })
               }
-              className="w-full accent-[#e5a952]"
+              className="w-full accent-[#c28e48]"
             />
 
             <div className="flex items-center justify-between pt-1">
               <span className="text-zinc-300">Semantic Fact Budget Cap</span>
-              <span className="text-[#e5a952] tabular-nums">
+              <span className="text-[#c28e48] tabular-nums">
                 {Math.round(form.factCapRatio * 100)}%
               </span>
             </div>
@@ -271,14 +271,14 @@ export function SettingsTab({ settings, totalKeys, onSaveSettings }: SettingsTab
               step={0.05}
               value={form.factCapRatio}
               onChange={(e) => setForm({ ...form, factCapRatio: Number(e.target.value) })}
-              className="w-full accent-[#e5a952]"
+              className="w-full accent-[#c28e48]"
             />
           </div>
 
           <div className="flex items-center gap-3 pt-2">
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 rounded bg-[#e5a952] px-4 py-2 font-mono text-xs font-semibold text-[#09090b] hover:bg-[#eab86c] transition-snappy cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded bg-[#c28e48] px-4 py-2 font-mono text-xs font-semibold text-[#050507] hover:bg-[#d49b4b] transition-snappy cursor-pointer"
             >
               {saved ? <Check className="h-3.5 w-3.5" /> : <Save className="h-3.5 w-3.5" />}
               <span>{saved ? 'Settings Saved' : 'Save Settings'}</span>
@@ -289,7 +289,7 @@ export function SettingsTab({ settings, totalKeys, onSaveSettings }: SettingsTab
                 setForm(DEFAULT_STUDIO_SETTINGS);
                 onSaveSettings(DEFAULT_STUDIO_SETTINGS);
               }}
-              className="inline-flex items-center gap-1.5 rounded border border-white/[0.12] bg-[#09090b] px-3 py-2 font-mono text-xs text-zinc-300 hover:text-white cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded border border-white/[0.12] bg-[#050507] px-3 py-2 font-mono text-xs text-zinc-300 hover:text-white cursor-pointer"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>Defaults</span>
@@ -298,29 +298,29 @@ export function SettingsTab({ settings, totalKeys, onSaveSettings }: SettingsTab
         </form>
 
         {/* Dynamic Consolidation Calculator Based on Selected Modules */}
-        <div className="lg:col-span-5 rounded-lg border border-white/[0.08] bg-[#111114] p-5 space-y-4">
+        <div className="lg:col-span-5 rounded-lg border border-white/[0.08] bg-[#0b0d12] p-5 space-y-4">
           <div className="flex items-center justify-between">
             <span className="inline-flex items-center gap-1.5 font-mono text-xs text-white">
-              <DollarSign className="h-4 w-4 text-emerald-400" />
+              <DollarSign className="h-4 w-4 text-[#6db89b]" />
               <span>Composed Bill Consolidation ({selectedModules.length} DBs)</span>
             </span>
-            <span className="rounded bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-400 tabular-nums">
+            <span className="rounded bg-[#5da88a]/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#6db89b] tabular-nums">
               Save ~${legacyTotal}/mo
             </span>
           </div>
 
-          <div className="divide-y divide-white/[0.06] rounded border border-white/[0.06] bg-[#09090b] font-mono text-xs">
+          <div className="divide-y divide-white/[0.06] rounded border border-white/[0.06] bg-[#050507] font-mono text-xs">
             {selectedModules.map((b) => (
               <div key={b.id} className="flex items-center justify-between px-3.5 py-2.5">
                 <span className="text-zinc-300">{b.replaces}</span>
                 <span className="text-red-300 line-through tabular-nums">${b.legacyMonthlyUsd}/mo</span>
               </div>
             ))}
-            <div className="flex items-center justify-between px-3.5 py-3 bg-[#17140e]">
-              <span className="text-[#e5a952] font-semibold">
+            <div className="flex items-center justify-between px-3.5 py-3 bg-[#0b1d20]">
+              <span className="text-[#c28e48] font-semibold">
                 1 RKMdb Instance ({selectedModules.length} DBs)
               </span>
-              <span className="text-emerald-400 font-bold tabular-nums">$0 / Single Engine</span>
+              <span className="text-[#6db89b] font-bold tabular-nums">$0 / Single Engine</span>
             </div>
           </div>
         </div>

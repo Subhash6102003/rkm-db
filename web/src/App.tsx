@@ -28,7 +28,7 @@ export function App() {
   }, []);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#09090b] text-[#fafafa]">
+    <div className="min-h-screen flex flex-col bg-[#07080b] text-[#f4f6f9]">
       {!isDashboard && <Navbar />}
       <main className="flex-1">
         <Routes>

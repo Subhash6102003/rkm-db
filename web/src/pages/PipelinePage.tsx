@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { TopologyWorkbench } from '../components/TopologyWorkbench';
 import { LivePlayground } from '../components/LivePlayground';
+import { Reveal } from '../components/primitives/Reveal';
 
 interface PipelineStage {
   id: string;
@@ -128,20 +129,20 @@ export function PipelinePage() {
   return (
     <div>
       {/* 1. Interactive Diagrammatic Topology Workbench */}
-      <section className="border-b border-white/[0.08] py-12 sm:py-16 bg-hairline-grid">
+      <section className="border-b border-white/[0.06] py-12 sm:py-16 bg-hero-ambient">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 space-y-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
-              <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#e5a952]">
-                <span className="h-2 w-2 rounded-full bg-[#e5a952] animate-ping" />
+              <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#d49b4b]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#d49b4b]" />
                 <span>Live Pipeline &amp; Interactive Topology</span>
               </div>
-              <h1 className="mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-white">
+              <h1 className="font-display mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-white">
                 RKMdb Execution Graph &amp; Playground
               </h1>
               <p className="mt-2 max-w-2xl text-sm sm:text-base text-zinc-400">
-                Inspect the live 3-tier memory topology, watch the continuous GitHub-to-Render
-                delivery pipeline, and execute real <code className="font-mono text-zinc-200">RECALL</code>{' '}
+                Inspect the multi-layer memory topology, watch the continuous GitHub-to-Render
+                delivery pipeline, and execute real <code className="font-mono text-[#72b6c0]">RECALL</code>{' '}
                 queries in one unified workspace.
               </p>
             </div>
@@ -152,158 +153,185 @@ export function PipelinePage() {
       </section>
 
       {/* 2. Continuous Looping CI/CD Workflow */}
-      <section className="border-b border-white/[0.08] py-14 sm:py-16">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div>
-              <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#e5a952]">
-                Continuous Product Workflow
-              </div>
-              <h2 className="mt-2 text-2xl font-bold tracking-tight text-white">
-                GitHub Push → Build → Tests → Deployment → Live Application
-              </h2>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setIsPlaying((p) => !p)}
-              className="inline-flex items-center gap-2 self-start rounded border border-white/[0.14] bg-[#111114] px-3.5 py-2 font-mono text-xs text-zinc-200 hover:border-[#e5a952]/40 transition-snappy cursor-pointer"
-            >
-              {isPlaying ? (
-                <Pause className="h-3.5 w-3.5 text-[#e5a952]" />
-              ) : (
-                <Play className="h-3.5 w-3.5 text-[#e5a952]" />
-              )}
-              <span>{isPlaying ? 'Pause Loop' : 'Resume Loop'}</span>
-            </button>
-          </div>
-
-          <div className="rounded-lg border border-white/[0.1] bg-[#0d0d10] p-5 sm:p-6 space-y-6">
-            <div className="relative">
-              <div className="hidden lg:block absolute left-8 right-8 top-9 h-4 pointer-events-none">
-                <svg className="w-full h-full" preserveAspectRatio="none">
-                  <line
-                    x1="0%"
-                    y1="50%"
-                    x2="100%"
-                    y2="50%"
-                    stroke="rgba(229, 169, 82, 0.35)"
-                    strokeWidth="2"
-                    className="animate-dash-flow"
-                  />
-                </svg>
-                <div className="absolute inset-0 overflow-hidden">
-                  <div className="h-2 w-10 rounded-full bg-[#e5a952] blur-[1px] opacity-80 animate-packet-x mt-1" />
+      <section className="border-b border-white/[0.06] py-14 sm:py-16">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <Reveal>
+            <div className="space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div>
+                  <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#7ea8cf]">
+                    Continuous Product Workflow
+                  </div>
+                  <h2 className="font-display mt-2 text-2xl font-bold tracking-tight text-white">
+                    GitHub Push → Build → Tests → Deployment → Live Application
+                  </h2>
                 </div>
+
+                <button
+                  type="button"
+                  onClick={() => setIsPlaying((p) => !p)}
+                  className="inline-flex items-center gap-2 self-start rounded-lg border border-white/[0.12] bg-[#0e1015] px-3.5 py-2 font-mono text-xs text-zinc-200 hover:border-[#d49b4b]/50 transition-snappy cursor-pointer"
+                >
+                  {isPlaying ? (
+                    <Pause className="h-3.5 w-3.5 text-[#d49b4b]" />
+                  ) : (
+                    <Play className="h-3.5 w-3.5 text-[#d49b4b]" />
+                  )}
+                  <span>{isPlaying ? 'Pause Loop' : 'Resume Loop'}</span>
+                </button>
               </div>
 
-              <div className="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-                {STAGES.map((stage, idx) => {
-                  const Icon = stage.icon;
-                  const isActive = idx === activeStageIdx;
-                  const isCompleted = idx < activeStageIdx;
+              <div className="card-surface rounded-xl p-5 sm:p-6 space-y-6">
+                <div className="relative">
+                  <div className="hidden lg:block absolute left-8 right-8 top-9 h-4 pointer-events-none">
+                    <svg className="w-full h-full" preserveAspectRatio="none">
+                      <line
+                        x1="0%"
+                        y1="50%"
+                        x2="100%"
+                        y2="50%"
+                        stroke="rgba(255, 255, 255, 0.14)"
+                        strokeWidth="1.5"
+                        className="animate-dash-flow"
+                      />
+                    </svg>
+                    <div className="absolute inset-0 overflow-hidden">
+                      <div className="h-[2px] w-10 rounded-full bg-[#d49b4b] opacity-75 animate-packet-x mt-[7px]" />
+                    </div>
+                  </div>
 
-                  return (
-                    <button
-                      key={stage.id}
-                      type="button"
-                      onClick={() => {
-                        setIsPlaying(false);
-                        setActiveStageIdx(idx);
-                      }}
-                      className={`text-left rounded-lg border p-4 transition-snappy cursor-pointer relative ${
-                        isActive
-                          ? 'border-[#e5a952] bg-[#15130f] shadow-[0_0_24px_rgba(229,169,82,0.12)]'
-                          : isCompleted
-                          ? 'border-emerald-500/30 bg-[#111114]'
-                          : 'border-white/[0.08] bg-[#111114] hover:border-white/20'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between">
-                        <span
-                          className={`flex h-9 w-9 items-center justify-center rounded border ${
+                  <div className="relative flex flex-col md:flex-row flex-wrap lg:flex-nowrap gap-4">
+                    {STAGES.map((stage, idx) => {
+                      const Icon = stage.icon;
+                      const isActive = idx === activeStageIdx;
+                      const isCompleted = idx < activeStageIdx;
+                      const stageColors = [
+                        { border: 'border-[#8b7bb8] bg-[#14121c]', icon: 'border-[#8b7bb8]/50 bg-[#8b7bb8]/15 text-[#a99bd0]', label: 'text-[#a99bd0]' },
+                        { border: 'border-[#c28e48] bg-[#18140f]', icon: 'border-[#c28e48]/50 bg-[#c28e48]/15 text-[#d49b4b]', label: 'text-[#d49b4b]' },
+                        { border: 'border-[#4a9e7e] bg-[#0f1714]', icon: 'border-[#4a9e7e]/50 bg-[#4a9e7e]/15 text-[#6db89b]', label: 'text-[#6db89b]' },
+                        { border: 'border-[#5788b5] bg-[#0f151c]', icon: 'border-[#5788b5]/50 bg-[#5788b5]/15 text-[#7ea8cf]', label: 'text-[#7ea8cf]' },
+                        { border: 'border-[#4d98a3] bg-[#0f1718]', icon: 'border-[#4d98a3]/50 bg-[#4d98a3]/15 text-[#72b6c0]', label: 'text-[#72b6c0]' },
+                      ];
+                      const sc = stageColors[idx % stageColors.length];
+
+                      return (
+                        <button
+                          key={stage.id}
+                          type="button"
+                          onClick={() => {
+                            setIsPlaying(false);
+                            setActiveStageIdx(idx);
+                          }}
+                          className={`flex-1 min-w-[180px] text-left rounded-xl border p-4 transition-snappy cursor-pointer relative ${
                             isActive
-                              ? 'border-[#e5a952]/50 bg-[#e5a952]/15 text-[#e5a952]'
+                              ? sc.border
                               : isCompleted
-                              ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400'
-                              : 'border-white/10 bg-[#09090b] text-zinc-400'
+                              ? 'border-[#4a9e7e]/35 bg-[#0e1015]'
+                              : 'border-white/[0.08] bg-[#0e1015] hover:border-white/20'
                           }`}
                         >
-                          <Icon className="h-4 w-4" />
-                        </span>
-                        <span className="font-mono text-[10px] tabular-nums text-zinc-500">
-                          {isCompleted ? (
-                            <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-                          ) : (
-                            stage.duration
-                          )}
-                        </span>
-                      </div>
+                          <div className="flex items-center justify-between">
+                            <span
+                              className={`flex h-9 w-9 items-center justify-center rounded-lg border ${
+                                isActive
+                                  ? sc.icon
+                                  : isCompleted
+                                  ? 'border-[#4a9e7e]/40 bg-[#4a9e7e]/10 text-[#6db89b]'
+                                  : 'border-white/10 bg-[#07080b] text-zinc-400'
+                              }`}
+                            >
+                              <Icon className="h-4 w-4" />
+                            </span>
+                            <span className="font-mono text-[10px] tabular-nums text-zinc-500">
+                              {isCompleted ? (
+                                <CheckCircle2 className="h-4 w-4 text-[#6db89b]" />
+                              ) : (
+                                stage.duration
+                              )}
+                            </span>
+                          </div>
 
-                      <div className="mt-3 font-mono text-[10px] uppercase tracking-wider text-[#e5a952]">
-                        Stage {stage.step}
-                      </div>
-                      <div className="mt-0.5 text-sm font-semibold text-white">{stage.title}</div>
-                      <div className="mt-1 font-mono text-[11px] text-zinc-400 truncate">
-                        {stage.subtitle}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="rounded border border-white/[0.08] bg-[#09090b] p-4">
-              <div className="flex items-center justify-between border-b border-white/[0.06] pb-2 mb-2.5">
-                <div className="inline-flex items-center gap-2 font-mono text-xs text-zinc-300">
-                  <Terminal className="h-3.5 w-3.5 text-[#e5a952]" />
-                  <span>
-                    Runner Logs · Stage {activeStage.step}: {activeStage.title}
-                  </span>
+                          <div className={`mt-3 font-mono text-[10px] uppercase tracking-wider ${sc.label}`}>
+                            Stage {stage.step}
+                          </div>
+                          <div className="mt-0.5 font-display text-sm font-semibold text-white">
+                            {stage.title}
+                          </div>
+                          <div className="mt-1 font-mono text-[11px] text-zinc-400 truncate">
+                            {stage.subtitle}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-                <span className="font-mono text-[10px] text-emerald-400 uppercase tracking-wider">
-                  ● Streaming
-                </span>
-              </div>
-              <div className="space-y-1 font-mono text-xs">
-                {activeStage.logs.map((line, i) => (
-                  <div
-                    key={line}
-                    className={
-                      i === activeStage.logs.length - 1
-                        ? 'text-[#e5a952]'
-                        : line.startsWith('✓')
-                        ? 'text-emerald-400'
-                        : 'text-zinc-300'
-                    }
-                  >
-                    <span className="text-zinc-600 mr-2 select-none">&gt;</span>
-                    {line}
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
 
-          {/* Continuous Marquee */}
-          <div className="overflow-hidden rounded-lg border border-white/[0.08] bg-[#111114] py-3">
-            <div className="px-4 pb-2 font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-500">
-              Live Storage &amp; Outbox Event Stream (Continuous)
-            </div>
-            <div className="overflow-hidden">
-              <div className="animate-marquee gap-3 px-4">
-                {[...STREAM_EVENTS, ...STREAM_EVENTS].map((item, i) => (
-                  <div
-                    key={`${item}-${i}`}
-                    className="shrink-0 rounded border border-white/[0.08] bg-[#09090b] px-3.5 py-2 font-mono text-xs text-zinc-300"
-                  >
-                    <span className="text-[#e5a952] mr-2">●</span>
-                    {item}
+                <div className="rounded-lg border border-white/[0.08] bg-[#07080b] p-4">
+                  <div className="flex items-center justify-between border-b border-white/[0.06] pb-2 mb-2.5">
+                    <div className="inline-flex items-center gap-2 font-mono text-xs text-zinc-300">
+                      <Terminal className="h-3.5 w-3.5 text-[#d49b4b]" />
+                      <span>
+                        Runner Logs · Stage {activeStage.step}: {activeStage.title}
+                      </span>
+                    </div>
+                    <span className="font-mono text-[10px] text-[#6db89b] uppercase tracking-wider">
+                      ● Streaming
+                    </span>
                   </div>
-                ))}
+                  <div className="space-y-1 font-mono text-xs">
+                    {activeStage.logs.map((line, i) => (
+                      <div
+                        key={line}
+                        className={
+                          i === activeStage.logs.length - 1
+                            ? 'text-[#72b6c0]'
+                            : line.startsWith('✓')
+                            ? 'text-[#6db89b]'
+                            : 'text-zinc-300'
+                        }
+                      >
+                        <span className="text-zinc-600 mr-2 select-none">&gt;</span>
+                        {line}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Continuous Matte Color-Coded Marquee */}
+              <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#0e1015] py-3">
+                <div className="px-4 pb-2 font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-500">
+                  Live Storage &amp; Outbox Event Stream (Continuous)
+                </div>
+                <div className="overflow-hidden">
+                  <div className="animate-marquee gap-3 px-4">
+                    {[...STREAM_EVENTS, ...STREAM_EVENTS].map((item, i) => {
+                      const dotColor = item.startsWith('PUT kv/')
+                        ? 'text-[#72b6c0]'
+                        : item.startsWith('APPEND')
+                        ? 'text-[#7ea8cf]'
+                        : item.startsWith('SUPERSEDE')
+                        ? 'text-[#a99bd0]'
+                        : item.startsWith('OUTBOX')
+                        ? 'text-[#939ed1]'
+                        : item.startsWith('RECALL')
+                        ? 'text-[#d49b4b]'
+                        : 'text-[#6db89b]';
+                      return (
+                        <div
+                          key={`${item}-${i}`}
+                          className="shrink-0 rounded-lg border border-white/[0.08] bg-[#07080b] px-3.5 py-2 font-mono text-xs text-zinc-300"
+                        >
+                          <span className={`${dotColor} mr-2`}>●</span>
+                          {item}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
+          </Reveal>
         </div>
       </section>
 

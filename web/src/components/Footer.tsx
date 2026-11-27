@@ -6,9 +6,9 @@ export function Footer() {
     <footer className="py-14">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 space-y-10">
         {/* Built By Owner Card */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 rounded-lg border border-white/[0.08] bg-[#111114] p-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 rounded-xl card-surface p-6">
           <div>
-            <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#e5a952]">
+            <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#a99bd0]">
               Built By Owner
             </div>
             <h3 className="mt-1.5 text-lg font-semibold text-white">Subhash Maurya</h3>
@@ -23,7 +23,7 @@ export function Footer() {
               href="https://github.com/Subhash6102003"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded bg-[#e5a952] px-3.5 py-2 text-xs font-semibold text-[#09090b] hover:bg-[#eab86c] transition-snappy"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#d49b4b] px-3.5 py-2 text-xs font-semibold text-[#050507] hover:bg-[#e0ae65] transition-snappy"
             >
               <span>GitHub</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
@@ -32,7 +32,7 @@ export function Footer() {
               href="https://www.linkedin.com/in/subhash-maurya-656905243/"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded border border-white/[0.12] bg-[#09090b] px-3.5 py-2 text-xs font-medium text-zinc-200 hover:border-white/25 transition-snappy"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#599ca4]/30 bg-[#599ca4]/10 px-3.5 py-2 text-xs font-medium text-[#8dc2c9] hover:border-[#599ca4]/60 transition-snappy"
             >
               <span>LinkedIn</span>
               <ArrowUpRight className="h-3.5 w-3.5 text-zinc-400" />

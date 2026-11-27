@@ -13,6 +13,48 @@ export interface RkmModuleMeta {
   description: string;
 }
 
+export const MODULE_COLOR_STYLES: Record<
+  RkmModuleId,
+  { badge: string; text: string; dot: string; hex: string }
+> = {
+  sql: {
+    badge: 'border-[#5da88a]/35 bg-[#0e1713] text-[#8bc9af]',
+    text: 'text-[#6db89b]',
+    dot: 'bg-[#5da88a]',
+    hex: '#5da88a',
+  },
+  cache: {
+    badge: 'border-[#599ca4]/35 bg-[#0e1617] text-[#8dc2c9]',
+    text: 'text-[#72b6c0]',
+    dot: 'bg-[#599ca4]',
+    hex: '#599ca4',
+  },
+  docs: {
+    badge: 'border-[#6794be]/35 bg-[#0f151c] text-[#92b5d6]',
+    text: 'text-[#7ea8cf]',
+    dot: 'bg-[#6794be]',
+    hex: '#6794be',
+  },
+  vector: {
+    badge: 'border-[#7a87bf]/35 bg-[#11131d] text-[#a0abd8]',
+    text: 'text-[#939ed1]',
+    dot: 'bg-[#7a87bf]',
+    hex: '#7a87bf',
+  },
+  graph: {
+    badge: 'border-[#9687c2]/35 bg-[#14121c] text-[#b4a7d8]',
+    text: 'text-[#a99bd0]',
+    dot: 'bg-[#9687c2]',
+    hex: '#9687c2',
+  },
+  search: {
+    badge: 'border-[#d49b4b]/35 bg-[#18140e] text-[#dfba82]',
+    text: 'text-[#d49b4b]',
+    dot: 'bg-[#d49b4b]',
+    hex: '#d49b4b',
+  },
+};
+
 export const RKM_MODULES: RkmModuleMeta[] = [
   {
     id: 'sql',
