@@ -81,6 +81,12 @@ export function AuthPage({ initialMode }: AuthPageProps) {
     try {
       if (mode === 'signup') {
         const res = await signUpWithEmail(name, email, password);
+        if (res.token === 'supabase-pending-confirm') {
+          setNotice(
+            'Confirmation email sent via Supabase SMTP! Check your inbox (or spam) to verify before logging in.'
+          );
+          return;
+        }
         if (res.smtpMode === 'local-capture') {
           setNotice('Account created! Welcome email captured by local SMTP service.');
         }
